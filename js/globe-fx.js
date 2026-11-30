@@ -19,8 +19,11 @@
    - Adaptive quality: if frames run slow, it lowers the pixel density first,
      then caps to 30fps, so scrolling stays smooth on budget Android phones.
    - Paused while the tab is hidden or a case-study dialog is open.
-   - prefers-reduced-motion and very low-end phones: a still globe in the
-     hero only (redrawn on scroll, never animated).
+   - Always animates, even when the OS asks for reduced motion (Paulo's
+     call, 2026-11-30: shop/cafe PCs often switch Windows animations off).
+   - Very low-end phones (touch, <=2 cores or <=2 GB): a still globe in the
+     hero only (redrawn on scroll, never animated). Desktops with a mouse
+     get the low-end quality path instead, never the still one.
    - Data Saver or no WebGL: skipped, the CSS glow in the hero stays.
    ========================================================================== */
 (function () {
@@ -38,10 +41,10 @@
 
     var cores = navigator.hardwareConcurrency || 8;
     var memory = navigator.deviceMemory || 8;
-    var veryLowEnd = cores <= 2 || memory <= 2;
+    var coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+    var veryLowEnd = coarse && (cores <= 2 || memory <= 2);
     var lowEnd = veryLowEnd || cores <= 4 || memory <= 3;
-    var reduceQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-    function stillMode() { return veryLowEnd || !!(reduceQuery && reduceQuery.matches); }
+    function stillMode() { return veryLowEnd; }
 
     var canvas = doc.createElement('canvas');
     canvas.className = 'site-fx';
@@ -604,7 +607,6 @@
 
         window.addEventListener('scroll', function () { if (!running) requestDraw(); }, { passive: true });
         doc.addEventListener('visibilitychange', sync);
-        if (reduceQuery && reduceQuery.addEventListener) reduceQuery.addEventListener('change', sync);
 
         // Pause behind open case-study dialogs.
         Array.prototype.forEach.call(doc.querySelectorAll('dialog'), function (dlg) {
