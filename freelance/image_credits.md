@@ -19,10 +19,12 @@ The APA reference summarises formatting rules from the *Publication Manual of th
 
 ## PowerPoint decks (`samples/pptx/`)
 
+All four decks are business samples for **fictional** companies and products. Every number in them is illustrative.
+
 | Deck | Visual asset | Source | License |
 | :--- | :--- | :--- | :--- |
-| The Life and Works of Jose Rizal | Historical portrait (circa 1890) | [Wikimedia Commons: File:Jose rizal 01.jpg](https://commons.wikimedia.org/wiki/File:Jose_rizal_01.jpg) | Public domain |
-| The Life and Works of Jose Rizal | Slide banners and icons | Original vector illustration | Original work |
-| AI in Education | Hero banner and section graphics | Original vector illustration | Original work |
-| Crime Scene Investigation: Fundamentals | Scene, evidence and custody graphics | Original vector illustration | Original work |
-| Stress Management and Wellness | Wellness illustrations | Original vector illustration | Original work |
+| Tandem: Seed Pitch Deck | Shapes, native charts | Built with pptxgenjs (`_src/decks/`) | Original work |
+| Inbox to Zero: Team Training | Shapes, native table | Built with pptxgenjs | Original work |
+| Harbor and Pine: Q3 Operations Review | Shapes, native charts and table | Built with pptxgenjs | Original work |
+| Lumen Notes 2.0: Launch Night Run of Show | Shapes, native table | Built with pptxgenjs | Original work |
+| All four decks | Icons | [Font Awesome Free](https://fontawesome.com/license/free) via react-icons | CC BY 4.0 |

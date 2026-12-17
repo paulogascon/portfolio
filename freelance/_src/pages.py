@@ -4,7 +4,7 @@ Output: ../previews/pages/<slug>/01.webp, 02.webp, ... (1200px wide).
 PPTX files are converted to PDF with LibreOffice first (not published).
 
     python freelance/_src/pages.py            # all samples
-    python freelance/_src/pages.py rizal      # slugs containing "rizal"
+    python freelance/_src/pages.py deck       # slugs containing "deck"
 
 Needs poppler (pdftoppm), LibreOffice (soffice) and Pillow.
 """
@@ -21,10 +21,10 @@ SAMPLES = {
     'remote-security-checklist': 'samples/pdf/Remote_Work_Security_Checklist.pdf',
     'va-inbox-sop': 'samples/docx/Inbox_and_Calendar_Management_SOP.pdf',
     'resume-template-pack': 'samples/pdf/Resume_and_Cover_Letter_Template_Pack.pdf',
-    'pptx-ai-education': 'samples/pptx/AI_in_Education_Opportunities_Risks.pptx',
-    'pptx-rizal': 'samples/pptx/Life_and_Works_of_Jose_Rizal.pptx',
-    'pptx-csi': 'samples/pptx/Crime_Scene_Investigation_Basics.pptx',
-    'pptx-wellness': 'samples/pptx/Stress_Management_Student_Wellness.pptx',
+    'deck-tandem-pitch': 'samples/pptx/Tandem_Seed_Pitch_Deck.pptx',
+    'deck-inbox-training': 'samples/pptx/Inbox_to_Zero_Team_Training.pptx',
+    'deck-harbor-qbr': 'samples/pptx/Harbor_and_Pine_Q3_Operations_Review.pptx',
+    'deck-lumen-launch': 'samples/pptx/Lumen_Notes_Launch_Night_Run_of_Show.pptx',
 }
 WIDTH = 1200
 

@@ -139,7 +139,7 @@ window.PAULO_KB = {
                 { name: 'Signature', days: '4–6', items: ['Up to 25 slides', 'Custom theme and slide masters', 'Charts built from your data, Morph transitions', 'Speaker-notes cleanup', '2 revision rounds'], rounds: 2 }
             ],
             files: 'Decks come as <b>PPTX and PDF</b>, named and organised in one folder.',
-            samples: 'Four 11-slide sample decks (16:9):<ul><li>[[file:freelance/samples/pptx/AI_in_Education_Opportunities_Risks.pptx|AI in Education: Opportunities and Risks]]</li><li>[[file:freelance/samples/pptx/Life_and_Works_of_Jose_Rizal.pptx|The Life and Works of Jose Rizal]]</li><li>[[file:freelance/samples/pptx/Crime_Scene_Investigation_Basics.pptx|Crime Scene Investigation: Fundamentals]]</li><li>[[file:freelance/samples/pptx/Stress_Management_Student_Wellness.pptx|Stress Management and Wellness]]</li></ul>Previews are in the [[samples]].',
+            samples: 'Four 10-slide sample business decks (16:9), all for fictional companies:<ul><li>[[file:freelance/samples/pptx/Tandem_Seed_Pitch_Deck.pptx|Tandem: Seed Pitch Deck]]</li><li>[[file:freelance/samples/pptx/Inbox_to_Zero_Team_Training.pptx|Inbox to Zero: Team Training]]</li><li>[[file:freelance/samples/pptx/Harbor_and_Pine_Q3_Operations_Review.pptx|Harbor and Pine: Q3 Operations Review]]</li><li>[[file:freelance/samples/pptx/Lumen_Notes_Launch_Night_Run_of_Show.pptx|Lumen Notes 2.0: Launch Night Run of Show]]</li></ul>Previews are in the [[samples]].',
             drivers: 'number of slides, charts and how custom the theme is'
         },
         {
