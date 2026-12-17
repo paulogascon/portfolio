@@ -61,8 +61,13 @@
         email: function () { return a('mailto:' + EMAIL, EMAIL); },
         messenger: function () { return a(MESSENGER, 'Messenger', true); },
         facebook: function () { return a(FACEBOOK, 'Facebook', true); },
-        github: function () { return a(GITHUB, 'GitHub', true); }
+        github: function () { return a(GITHUB, 'GitHub', true); },
+        booking: function () { var u = SITE() && SITE().booking(); return u ? a(u, 'booking page', true, ' data-booking') : a(MESSENGER, 'Messenger', true); }
     };
+    // Settings from js/site-config.js (rates, booking link), read through js/site-extras.js
+    function SITE() { return window.JP_SITE || null; }
+    // KB answers can be plain text or a function that reads the live settings
+    function val(x, arg) { return typeof x === 'function' ? x(SITE(), arg) : x; }
     function bacolodTime() {
         try {
             return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Manila' }).format(new Date());
@@ -231,7 +236,19 @@
     }
     var COMPOSE = {
         rates: function (s) {
-            return 'Paulo doesn\'t publish fixed prices. For <b>' + s.name.toLowerCase() + '</b>, the quote depends on ' + s.drivers +
+            var J = SITE(), rows = [];
+            if (J && s.packages) s.packages.forEach(function (p) {
+                var r = J.studioRate(s.id, p.name);
+                if (r) rows.push('<li><b>' + p.name + '</b>: from ' + J.fmt(r) + '</li>');
+            });
+            var home = J && !rows.length && J.homeRate(s.studio && s.id !== 'video' ? 'docs' : s.id);
+            if (rows.length || home) {
+                return 'Starting prices for <b>' + s.name.toLowerCase() + '</b>:' +
+                    (rows.length ? '<ul>' + rows.join('') + '</ul>' : '<ul><li>From <b>' + J.fmt(home) + '</b>' + (home.unit ? ' ' + home.unit : '') + '</li></ul>') +
+                    'Your exact price depends on ' + s.drivers + ', and comes in your quote with the scope and date before any work starts.' +
+                    '<br><br>Tap <b>Get a quote</b> and I\'ll write the request for you.';
+            }
+            return 'Paulo doesn\'t publish fixed prices for this yet. For <b>' + s.name.toLowerCase() + '</b>, the quote depends on ' + s.drivers +
                 '. You get a scope, a price and a delivery date before any work starts.' +
                 (s.engagement ? ' For full-time or part-time roles, the rate is agreed directly with him.' : '') +
                 '<br><br>Tap <b>Get a quote</b> and I\'ll write the request for you.';
@@ -285,12 +302,12 @@
             if (it.action === 'quote') return { action: 'quote', svc: S.score >= MIN ? S.item.id : null };
             // "contact" plus a service ("message about a website") still deserves the service answer
             if (S.score > I.score) return finish(serviceOverview(S.item, /\b(can|do|does|pwede)\b/.test(u.raw)));
-            return { html: it.a, next: it.next, handoff: it.handoff, id: it.id };
+            return { html: val(it.a), next: it.next, handoff: it.handoff, id: it.id };
         }
         if (A.score >= best) {
             // Short follow-ups ("how long?", "samples?") are about the service we just discussed
             if (recent && meaningful(u) <= 3) return finish(composed(A.item, ctx.service, 'For ' + ctx.service.name.toLowerCase() + ':'));
-            return { html: A.item.a, next: aspectNext(A.item), quote: A.item.quote, id: A.item.id };
+            return { html: val(A.item.a), next: aspectNext(A.item), quote: A.item.quote, id: A.item.id };
         }
         return finish(serviceOverview(S.item, /^ ?(can|do|does|pwede|are) /.test(u.raw)));
     }
@@ -677,7 +694,7 @@
         row('Content ready', Q.ready);
         row('Details', Q.details);
         card.appendChild(dl);
-        var notes = [KB.quote.priceNote];
+        var notes = [val(KB.quote.priceNote, Q)];
         if (Q.when === 'As soon as possible' || (Q.when === 'Within a week' && Q.pkg && parseInt(Q.pkg.days.split('–')[1], 10) >= 6)) notes.push(KB.quote.rushNote);
         notes.push(KB.quote.payNote);
         notes.forEach(function (n) { card.appendChild(txt('p', 'pa-sum-note', n)); });

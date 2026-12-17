@@ -974,6 +974,24 @@ main:focus-visible { outline: none; }
     margin-bottom: 0.5rem;
 }
 .service-main p { color: var(--muted); max-width: 40ch; }
+.service-main .service-rate {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin-top: 0.9rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 0.9rem;
+    max-width: none;
+}
+.service-main .service-rate span { font-family: var(--font-label); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.service-main .service-rate b { font-weight: 700; color: var(--accent-text); }
+.service-main .service-rate small { color: var(--muted); font-size: 0.82rem; }
+.service-main .service-rate[hidden], [data-booking-item][hidden] { display: none; }
 
 .service-list { display: grid; gap: 0.5rem; align-content: start; font-size: 0.95rem; }
 .service-list li { position: relative; padding-left: 1.2rem; }
@@ -1296,6 +1314,8 @@ main:focus-visible { outline: none; }
     transition: border-color 0.25s ease, transform 0.35s var(--ease-out), background-color 0.25s ease;
 }
 .channel > .icon:first-child { width: 22px; height: 22px; color: var(--accent-text); }
+.channel--book { border-color: var(--accent); background: var(--accent-soft); }
+.channel--book b { color: var(--accent-text); }
 .channel span { display: grid; min-width: 0; }
 .channel b { font-weight: 600; }
 .channel small { color: var(--faint); font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

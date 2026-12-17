@@ -6,6 +6,7 @@
   <title>Paulo Creative Studio · Decks, PDFs, Word Formatting, Resumes and Video Edits</title>
   <meta name="description" content="Paulo Creative Studio designs presentation decks, studio PDFs and guides, formats and proofreads Word documents, rebuilds resumes and edits short-form video from your own content. Based in Bacolod City, Philippines, working with clients worldwide.">
   <meta name="author" content="Jhon Paulo V. Gascon">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://paulogascon.github.io/portfolio/freelance/">
   <meta name="theme-color" content="#12100E" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#F7F3EC" media="(prefers-color-scheme: light)">
@@ -25,6 +26,7 @@
   <meta name="twitter:title" content="Paulo Creative Studio · Your content, designed to be read">
   <meta name="twitter:description" content="Presentation decks, studio PDFs, Word formatting and proofreading, resumes and video edits, built from the content you bring.">
   <meta name="twitter:image" content="https://paulogascon.github.io/portfolio/freelance/assets/og-studio.png">
+  <meta name="twitter:image:alt" content="Paulo Creative Studio: decks, PDFs, Word formatting, resumes and video edits">
 
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23191613'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-style='italic' font-size='36' text-anchor='middle' fill='%23F2884B'%3Ep%3C/text%3E%3C/svg%3E">
 
@@ -81,6 +83,7 @@
     <symbol id="i-word" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M8.5 11l1.3 6 2.2-4.5 2.2 4.5 1.3-6"/></g></symbol>
     <symbol id="i-resume" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><circle cx="9.5" cy="9" r="2.2"/><path d="M6.5 14.5c.6-1.6 1.7-2.4 3-2.4s2.4.8 3 2.4M14.5 8h3M14.5 11h3M7 18h10"/></g></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></g></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14.5l2.2 2 4.8-4.5"/></g></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></g></symbol>
     <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3.5c-4.7 0-8.5 3.4-8.5 7.7 0 2.4 1.2 4.6 3.1 6V21l3.2-1.8c.7.2 1.4.3 2.2.3 4.7 0 8.5-3.4 8.5-7.7S16.7 3.5 12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m7.5 13 3-3 2.2 2 3.8-3.2-3 3.2-2.2-2z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.4 4.2-5 7.5-5s6.2 1.6 7.5 5"/></g></symbol>
@@ -238,7 +241,7 @@
         <div class="section-head reveal">
           <p class="kicker">02 · Packages and turnaround</p>
           <h2 class="h2" id="packagesTitle">Pick a scope. Get a <em>clear</em> date.</h2>
-          <p class="section-lede">Turnaround is counted in working days from the moment your content is complete and the quote is confirmed. Prices are quoted per project after a short brief.</p>
+          <p class="section-lede">Turnaround is counted in working days from the moment your content is complete and the quote is confirmed. <span data-unless-rates="studio">Prices are quoted per project after a short brief.</span><span data-if-rates="studio" hidden>Prices below are starting points. Your exact price comes in your quote after a short brief.</span></p>
         </div>
 
         <div class="tabs reveal" role="tablist" aria-label="Choose a service">
@@ -252,12 +255,12 @@
         <div class="tab-panel" role="tabpanel" id="pk-decks" aria-labelledby="tab-decks">
           <div class="pkg-grid">
             <article class="pkg" data-service="Presentation deck" data-package="Essential">
-              <header><h3>Essential</h3><p class="pkg-time"><span>Typical turnaround</span>2–3 working days</p></header>
+              <header><div><h3>Essential</h3><p class="pkg-price" data-rate="studio:decks:Essential" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>2–3 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Up to 12 slides from your outline</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Clean theme with consistent layouts</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Icons and simple charts</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>1 revision round</li></ul>
               <button class="btn btn-ghost btn-block pick" type="button">Inquire about Essential</button>
             </article>
             <article class="pkg featured" data-service="Presentation deck" data-package="Signature">
-              <header><h3>Signature</h3><p class="pkg-time"><span>Typical turnaround</span>4–6 working days</p></header>
+              <header><div><h3>Signature</h3><p class="pkg-price" data-rate="studio:decks:Signature" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>4–6 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Up to 25 slides</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Custom theme and slide masters</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Charts built from your data, Morph transitions</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Speaker-notes cleanup</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>2 revision rounds</li></ul>
               <button class="btn btn-solid btn-block pick" type="button">Inquire about Signature</button>
             </article>
@@ -266,12 +269,12 @@
         <div class="tab-panel" role="tabpanel" id="pk-pdfs" aria-labelledby="tab-pdfs" hidden>
           <div class="pkg-grid">
             <article class="pkg" data-service="Studio PDF or guide" data-package="Essential">
-              <header><h3>Essential</h3><p class="pkg-time"><span>Typical turnaround</span>3–4 working days</p></header>
+              <header><div><h3>Essential</h3><p class="pkg-price" data-rate="studio:pdfs:Essential" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>3–4 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Up to 8 pages</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Cover and interior layout</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Screen-ready PDF plus source</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>1 revision round</li></ul>
               <button class="btn btn-ghost btn-block pick" type="button">Inquire about Essential</button>
             </article>
             <article class="pkg featured" data-service="Studio PDF or guide" data-package="Signature">
-              <header><h3>Signature</h3><p class="pkg-time"><span>Typical turnaround</span>5–8 working days</p></header>
+              <header><div><h3>Signature</h3><p class="pkg-price" data-rate="studio:pdfs:Signature" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>5–8 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Up to 24 pages</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Diagrams, tables and callouts</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Print and screen versions</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>2 revision rounds</li></ul>
               <button class="btn btn-solid btn-block pick" type="button">Inquire about Signature</button>
             </article>
@@ -280,12 +283,12 @@
         <div class="tab-panel" role="tabpanel" id="pk-word" aria-labelledby="tab-word" hidden>
           <div class="pkg-grid">
             <article class="pkg" data-service="Word formatting and proofreading" data-package="Format">
-              <header><h3>Format</h3><p class="pkg-time"><span>Typical turnaround</span>1–2 working days</p></header>
+              <header><div><h3>Format</h3><p class="pkg-price" data-rate="studio:word:Format" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>1–2 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Up to 40 pages</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Heading styles and automatic table of contents</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Page numbers, headers, captions, references</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>APA 7 or your house style</li></ul>
               <button class="btn btn-ghost btn-block pick" type="button">Inquire about Format</button>
             </article>
             <article class="pkg featured" data-service="Word formatting and proofreading" data-package="Format + proofread">
-              <header><h3>Format + proofread</h3><p class="pkg-time"><span>Typical turnaround</span>2–4 working days</p></header>
+              <header><div><h3>Format + proofread</h3><p class="pkg-price" data-rate="studio:word:Format + proofread" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>2–4 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Everything in Format</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Grammar, spelling, punctuation and consistency</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Tracked changes so you approve every edit</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Clean and tracked DOCX plus PDF</li></ul>
               <button class="btn btn-solid btn-block pick" type="button">Inquire about Format + proofread</button>
             </article>
@@ -294,12 +297,12 @@
         <div class="tab-panel" role="tabpanel" id="pk-resume" aria-labelledby="tab-resume" hidden>
           <div class="pkg-grid">
             <article class="pkg" data-service="Resume" data-package="Resume">
-              <header><h3>Resume</h3><p class="pkg-time"><span>Typical turnaround</span>1–2 working days</p></header>
+              <header><div><h3>Resume</h3><p class="pkg-price" data-rate="studio:resume:Resume" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>1–2 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>One- or two-page resume from your details</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>ATS-friendly structure</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>DOCX and PDF</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>1 revision round</li></ul>
               <button class="btn btn-ghost btn-block pick" type="button">Inquire about Resume</button>
             </article>
             <article class="pkg featured" data-service="Resume" data-package="Resume + cover letter">
-              <header><h3>Resume + cover letter</h3><p class="pkg-time"><span>Typical turnaround</span>2–3 working days</p></header>
+              <header><div><h3>Resume + cover letter</h3><p class="pkg-price" data-rate="studio:resume:Resume + cover letter" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>2–3 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Everything in Resume</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Matching cover letter layout</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Proofread of your letter text</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>2 revision rounds</li></ul>
               <button class="btn btn-solid btn-block pick" type="button">Inquire about Resume + cover letter</button>
             </article>
@@ -308,12 +311,12 @@
         <div class="tab-panel" role="tabpanel" id="pk-video" aria-labelledby="tab-video" hidden>
           <div class="pkg-grid">
             <article class="pkg" data-service="Video edit" data-package="Short">
-              <header><h3>Short</h3><p class="pkg-time"><span>Typical turnaround</span>2–3 working days</p></header>
+              <header><div><h3>Short</h3><p class="pkg-price" data-rate="studio:video:Short" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>2–3 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>One reel up to 60 seconds</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Captions checked by hand</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Music and −14 LUFS audio</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>1 revision round</li></ul>
               <button class="btn btn-ghost btn-block pick" type="button">Inquire about Short</button>
             </article>
             <article class="pkg featured" data-service="Video edit" data-package="Series">
-              <header><h3>Series</h3><p class="pkg-time"><span>Typical turnaround</span>4–6 working days</p></header>
+              <header><div><h3>Series</h3><p class="pkg-price" data-rate="studio:video:Series" hidden><span>From</span> <b data-rate-amount></b></p></div><p class="pkg-time"><span>Typical turnaround</span>4–6 working days</p></header>
               <ul class="ticks"><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Up to 4 reels from one shoot, or one edit up to 5 minutes</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Kinetic titles and captions</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Vertical and horizontal exports</li><li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>2 revision rounds</li></ul>
               <button class="btn btn-solid btn-block pick" type="button">Inquire about Series</button>
             </article>
@@ -588,6 +591,7 @@
             <p class="section-lede">Message directly or use the inquiry builder. You'll get a scope, a price and a date before any work starts.</p>
           </div>
           <ul class="contact-list">
+            <li data-booking-item hidden><a data-booking href="#contact"><svg class="i" aria-hidden="true"><use href="#i-calendar"/></svg><span><small>Book a call</small><span data-booking-note>Free 15-minute intro call</span></span><svg class="i go" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
             <li><a href="https://m.me/61593941011028" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg><span><small>Messenger</small>Chat with Paulo</span><svg class="i go" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
             <li><a href="mailto:jhonpaulosolsona12@gmail.com?subject=Paulo%20Creative%20Studio%20inquiry"><svg class="i" aria-hidden="true"><use href="#i-mail"/></svg><span><small>Email</small>jhonpaulosolsona12@gmail.com</span><svg class="i go" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
             <li><a href="https://www.facebook.com/share/1DtC2w4aD1/" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span><small>Facebook</small>Jhon Paulo Gascon</span><svg class="i go" aria-hidden="true"><use href="#i-arrow-up-right"/></svg></a></li>
@@ -627,6 +631,8 @@
 
   <script src="js/freelance.js" defer></script>
   <script src="../js/motion.js" defer></script>
+  <script src="../js/site-config.js" defer></script>
+  <script src="../js/site-extras.js" defer></script>
   <script src="../js/assistant.js" data-base="../" defer></script>
 </body>
 </html>

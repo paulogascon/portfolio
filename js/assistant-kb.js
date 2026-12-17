@@ -6,7 +6,9 @@
    assistant something new, add it to the site first, then add it here.
 
    Rules this file follows:
-   - No prices. The site says every project is quoted after a short brief.
+   - Prices come ONLY from js/site-config.js (the same numbers the site
+     shows). Until Paulo fills them in, every project is "quoted after a
+     short brief". Answers that read settings are functions (J = JP_SITE).
    - Payment is PayMaya (Maya) for PH clients, other methods by arrangement.
    - Design and formatting only, never academic ghostwriting.
    - No invented clients, results or metrics.
@@ -190,7 +192,19 @@ window.PAULO_KB = {
         { id: 'rates', label: 'Rates', chip: 'How much for {noun}?',
           k: { price: 4, prices: 4, pricing: 4, rate: 4, rates: 4, cost: 4, costs: 4, fee: 4, fees: 4, budget: 3, charge: 3, salary: 4,
                hourly: 4, expensive: 3, cheap: 3, affordable: 3, usd: 2, php: 2, peso: 2, pesos: 2, dollar: 2, dollars: 2, discount: 3, monthly: 1.5, month: 1.5, per: 0.5 },
-          a: 'Paulo doesn\'t publish fixed prices. Every project is quoted after a short brief, so you get a <b>scope, a price and a delivery date</b> before any work starts. For full-time or part-time roles, the rate is agreed directly with him.<br><br>Tap <b>Get a quote</b> and I\'ll write your quote request in under a minute.',
+          a: function (J) {
+              var names = { va: 'Virtual assistance', web: 'Frontend web development', video: 'Motion and video editing', automation: 'AI workflow automation', docs: 'Document and deck design' };
+              if (J && (J.anyHome() || J.anyStudio())) {
+                  var rows = Object.keys(names).map(function (id) {
+                      var r = J.homeRate(id);
+                      return r ? '<li><b>' + names[id] + '</b>: from ' + J.fmt(r) + (r.unit ? ' ' + r.unit : '') + '</li>' : '';
+                  }).join('');
+                  return (rows ? 'Starting prices:<ul>' + rows + '</ul>' : '') +
+                      (J.anyStudio() ? 'Studio packages show their own "From" prices in the [[packages]]. ' : '') +
+                      'Your exact price comes in your quote, with the <b>scope and delivery date</b>, before any work starts.<br><br>Tap <b>Get a quote</b> and I\'ll write your quote request in under a minute.';
+              }
+              return 'Paulo doesn\'t publish fixed prices. Every project is quoted after a short brief, so you get a <b>scope, a price and a delivery date</b> before any work starts. For full-time or part-time roles, the rate is agreed directly with him.<br><br>Tap <b>Get a quote</b> and I\'ll write your quote request in under a minute.';
+          },
           quote: true },
         { id: 'turnaround', label: 'Turnaround', chip: 'How long does {noun} take?',
           k: { turnaround: 4, fast: 2, quick: 2, quickly: 2, long: 1.5, deadline: 3, deadlines: 3, days: 2, day: 1.5, delivery: 3, deliver: 2,
@@ -305,10 +319,19 @@ window.PAULO_KB = {
           a: 'I\'m a small assistant built into Paulo\'s site. I answer only from information he has published here, I run entirely in your browser, and nothing you type is sent anywhere. For anything I can\'t answer, Paulo replies personally on Messenger.',
           next: ['services', 'quote', 'contact'] },
 
+        { id: 'call', k: { call: 4.5, calls: 4.5, interview: 4, zoom: 4, gmeet: 4, meet: 3, videocall: 5, calendly: 4, appointment: 4, discovery: 2 },
+          p: ['book a call', 'schedule a call', 'video call', 'quick call', 'set a meeting', 'book a meeting', 'schedule a meeting', 'can we talk', 'google meet', 'discovery call', 'intro call'],
+          a: function (J) {
+              var note = (window.JP_CONFIG && window.JP_CONFIG.bookingNote) || 'a short intro call';
+              if (J && J.booking()) return 'Yes! Pick a time that suits you on Paulo\'s [[booking]] (' + note.charAt(0).toLowerCase() + note.slice(1) + '). Times are shown in your own time zone. Bacolod is on UTC+8, and right now it\'s {{time}} there.';
+              return 'Yes, Paulo is happy to talk first. Message him on [[messenger]] with a few times that work for you and your time zone, and he\'ll set it up. Right now it\'s {{time}} in Bacolod (UTC+8).';
+          },
+          next: ['quote', 'availability', 'contact'] },
+
         { id: 'contact', k: { contact: 4, reach: 3, message: 2.5, messenger: 4, email: 3, talk: 3, chat: 1, human: 4, person: 2, call: 2.5,
                facebook: 3, interview: 3, meet: 2, meeting: 1, zoom: 2.5, phone: 2.5, number: 1.5, whatsapp: 3, viber: 3, telegram: 3, linkedin: 3, social: 2, reply: 1.5, respond: 1.5 },
           a: 'Messenger is the fastest way to reach Paulo ([[messenger]]). You can also email [[email]], find him on [[facebook]] or use the [[inquire]]. He replies with a plan.',
-          handoff: true, next: ['quote', 'availability'] },
+          handoff: true, next: ['call', 'quote', 'availability'] },
 
         { id: 'unlisted', k: { nda: 5, confidential: 4, confidentiality: 4, contract: 4, agreement: 3, trial: 4, test: 2.5, upwork: 5, onlinejobs: 5, fiverr: 5,
                freelancer: 2, internet: 4, wifi: 4, backup: 3, equipment: 4, refund: 5, refunds: 5, guarantee: 4, weekend: 4, weekends: 4, holiday: 4,
@@ -351,6 +374,7 @@ window.PAULO_KB = {
         process: { label: 'How it works', q: 'How does it work?' },
         requirements: { label: 'What to send', q: 'What do you need from me to start?' },
         contact: { label: 'Talk to Paulo', q: 'How can I contact Paulo?' },
+        call: { label: 'Book a call', q: 'Can we book a call?' },
         about: { label: 'About Paulo', q: 'Tell me about Paulo' },
         workflows: { label: 'Workflows', q: 'Show me the workflows you built' },
         casestudies: { label: 'Case studies', q: 'Show me your case studies' },
@@ -359,13 +383,18 @@ window.PAULO_KB = {
     },
 
     /* ---------------- Quote helper ----------------
-       Collects the scope and writes an inquiry. It never shows a price:
-       Paulo quotes each project after reading the brief. */
+       Collects the scope and writes an inquiry. It only shows a "starts
+       from" price when Paulo has set one in js/site-config.js. */
     quote: {
         when: ['As soon as possible', 'Within a week', 'Within 2 weeks', 'This month', 'Flexible'],
         engagement: ['Full-time', 'Part-time', 'One-off project'],
         ready: ['Yes, all of it', 'Partly', 'Not yet'],
-        priceNote: 'Price: quoted by Paulo after he reads your brief. The site doesn\'t list fixed prices, so I won\'t guess one.',
+        priceNote: function (J, Q) {
+            var r = J && Q && Q.svc && Q.pkg && J.studioRate(Q.svc.id, Q.pkg.name);
+            if (!r && J && Q && Q.svc && !Q.pkg && !Q.svc.packages) r = J.homeRate(Q.svc.id);
+            if (r) return 'Price: starts from ' + J.fmt(r) + (r.unit ? ' ' + r.unit : '') + '. Paulo confirms the exact price after he reads your brief.';
+            return 'Price: quoted by Paulo after he reads your brief. I won\'t guess a number.';
+        },
         payNote: 'Payment: PayMaya (Maya) for clients in the Philippines; other methods by arrangement.',
         rushNote: 'Tight deadline? A 24-hour rush is available on request, depending on scope.'
     }

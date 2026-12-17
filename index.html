@@ -6,6 +6,7 @@
     <title>Jhon Paulo Gascon — Full-time Virtual Assistant, Frontend Developer &amp; Motion Editor</title>
     <meta name="description" content="Jhon Paulo (JP) Gascon is a full-time remote creative technologist from Bacolod City, Philippines: virtual assistance, frontend web development, motion and video editing, AI workflow automation, and document and deck design. Available 40+ hrs/week, open to US and UK shifts.">
     <meta name="author" content="Jhon Paulo V. Gascon">
+    <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://paulogascon.github.io/portfolio/">
     <meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f3f0e8" media="(prefers-color-scheme: light)">
@@ -29,6 +30,7 @@
     <meta name="twitter:title" content="Jhon Paulo Gascon — Full-time creative technologist">
     <meta name="twitter:description" content="Virtual assistance, frontend web, motion and video, AI workflow automation, and document design. Available full-time, open to US and UK shifts.">
     <meta name="twitter:image" content="https://paulogascon.github.io/portfolio/assets/images/og-cover.png">
+    <meta name="twitter:image:alt" content="Jhon Paulo Gascon, full-time creative technologist. Available 40+ hours a week.">
 
     <!-- Icons -->
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -66,6 +68,16 @@
     <link rel="stylesheet" href="css/motion.css">
     <!-- css/assistant.css is loaded by js/assistant.js, so it never blocks first paint -->
 
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Jhon Paulo Gascon",
+        "alternateName": "JP Gascon portfolio",
+        "url": "https://paulogascon.github.io/portfolio/",
+        "inLanguage": "en"
+    }
+    </script>
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -115,6 +127,7 @@
             <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
             <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
             <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 14.5l2.2 2 4.8-4.5"/></g></symbol>
             <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></g></symbol>
             <symbol id="i-swing" viewBox="0 0 24 24"><path d="M7 8 3 12l4 4M17 8l4 4-4 4M3 12h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
             <symbol id="i-va" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4" height="6" rx="1.5"/><rect x="17" y="13.5" width="4" height="6" rx="1.5"/><path d="M19 19.5a3 3 0 0 1-3 2.5h-2.5"/></g></symbol>
@@ -280,6 +293,7 @@
                         <div class="service-main">
                             <h3>Virtual Assistance</h3>
                             <p>Inbox, calendar and admin handled across time zones, so you stay on the work only you can do.</p>
+                            <p class="service-rate" data-rate="home:va" hidden><span>Starting from</span> <b data-rate-amount></b> <small data-rate-unit></small></p>
                         </div>
                         <ul class="service-list">
                             <li>Inbox triage, drafting and follow-ups</li>
@@ -296,6 +310,7 @@
                         <div class="service-main">
                             <h3>Frontend Web Development</h3>
                             <p>Fast, accessible static sites and small web apps that work on a budget Android phone first.</p>
+                            <p class="service-rate" data-rate="home:web" hidden><span>Starting from</span> <b data-rate-amount></b> <small data-rate-unit></small></p>
                         </div>
                         <ul class="service-list">
                             <li>Landing pages, portfolios and microsites</li>
@@ -312,6 +327,7 @@
                         <div class="service-main">
                             <h3>Motion &amp; Video Editing</h3>
                             <p>Short-form reels, motion graphics and captioned edits paced for the feed.</p>
+                            <p class="service-rate" data-rate="home:video" hidden><span>Starting from</span> <b data-rate-amount></b> <small data-rate-unit></small></p>
                         </div>
                         <ul class="service-list">
                             <li>Kinetic typography and motion graphics</li>
@@ -328,6 +344,7 @@
                         <div class="service-main">
                             <h3>AI Workflow Automation</h3>
                             <p>Repetitive tasks turned into dependable pipelines you can run again tomorrow.</p>
+                            <p class="service-rate" data-rate="home:automation" hidden><span>Starting from</span> <b data-rate-amount></b> <small data-rate-unit></small></p>
                         </div>
                         <ul class="service-list">
                             <li>n8n workflows between your apps</li>
@@ -344,6 +361,7 @@
                         <div class="service-main">
                             <h3>Document &amp; Deck Design</h3>
                             <p>Your content, formatted and designed into reports, PDFs and decks that look finished.</p>
+                            <p class="service-rate" data-rate="home:docs" hidden><span>Starting from</span> <b data-rate-amount></b> <small data-rate-unit></small></p>
                         </div>
                         <ul class="service-list">
                             <li>Word formatting, APA styling and proofreading</li>
@@ -596,6 +614,11 @@
                     <p class="section-intro">Use the builder to write your message in under a minute, or reach me directly.</p>
 
                     <ul class="channels">
+                        <li data-booking-item hidden><a class="channel channel--book" data-booking href="#contact">
+                            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>
+                            <span><b>Book a call</b><small data-booking-note>Free 15-minute intro call</small></span>
+                            <svg class="icon channel-go" aria-hidden="true"><use href="#i-out"/></svg>
+                        </a></li>
                         <li><a class="channel" href="https://m.me/61593941011028" target="_blank" rel="noopener noreferrer">
                             <svg class="icon" aria-hidden="true"><use href="#i-messenger"/></svg>
                             <span><b>Messenger</b><small>Fastest way to reach me</small></span>
@@ -806,6 +829,8 @@
     <script src="js/home.js" defer></script>
     <script src="js/globe-fx.js" defer></script>
     <script src="js/motion.js" defer></script>
+    <script src="js/site-config.js" defer></script>
+    <script src="js/site-extras.js" defer></script>
     <script src="js/assistant.js" data-base="" defer></script>
 </body>
 </html>

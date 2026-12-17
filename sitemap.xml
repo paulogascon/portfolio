@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://paulogascon.github.io/portfolio/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>1.0</priority>
+    <image:image><image:loc>https://paulogascon.github.io/portfolio/assets/images/og-cover.png</image:loc></image:image>
   </url>
   <url>
     <loc>https://paulogascon.github.io/portfolio/freelance/</loc>
-    <lastmod>2026-11-25</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.8</priority>
+    <image:image><image:loc>https://paulogascon.github.io/portfolio/freelance/assets/og-studio.png</image:loc></image:image>
   </url>
 </urlset>
