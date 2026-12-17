@@ -214,9 +214,9 @@
         var STRAP_LENGTH = 150;
         var heroFx = doc.getElementById('heroFx');
         var heroEl = doc.getElementById('top');
-        // The card's centre in wrapper coordinates, shared with the particle
-        // globe (js/globe-fx.js) so it stays centred behind the card.
-        var shared = window.__jpCard = { x: 0, y: 0, restX: 0, restY: 0 };
+        // The card's resting centre in wrapper coordinates, shared with the
+        // particle globe (js/globe-fx.js) so it stays centred behind the card.
+        var shared = window.__jpCard = { restX: 0, restY: 0 };
         var SEG_LEN = STRAP_LENGTH / NUM_SEGMENTS;
         var points = [];
 
@@ -257,7 +257,6 @@
 
         measure();
         resetPoints();
-        shared.x = shared.restX; shared.y = shared.restY;
 
         // Woven strap texture: dark ribbon, accent edges, stitching and a repeating name.
         var strap = doc.createElement('canvas');
@@ -475,8 +474,6 @@
             rotX += (tX - rotX) * 0.14;
 
             var w = badge.offsetWidth || 220;
-            shared.x = end.x;
-            shared.y = end.y + CLIP_OFFSET + cardH / 2;
             badge.style.left = (end.x - w / 2) + 'px';
             badge.style.top = (end.y + CLIP_OFFSET) + 'px';
             badge.style.transform = 'perspective(900px) rotateZ(' + rotZ.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) rotateX(' + rotX.toFixed(2) + 'deg)';
