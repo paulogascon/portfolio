@@ -442,11 +442,10 @@
             out.f = 1;
             return out;
         }
-        // Centred on the ID card at every size. While animating, follow the
-        // card's live spot (js/home.js shares it) so the globe swings with it.
-        var card = running ? window.__jpCard : null;
-        out.x = layout.wrapX + (card && card.restX ? card.x : layout.restX);
-        out.y = layout.wrapY + (card && card.restY ? card.y : layout.restY) - scrollY;
+        // Centred on the ID card's resting spot at every size. It stays put
+        // while the card is dragged or swings, like a stage behind it.
+        out.x = layout.wrapX + layout.restX;
+        out.y = layout.wrapY + layout.restY - scrollY;
         out.r = layout.r;
         out.f = 1;
         return out;
