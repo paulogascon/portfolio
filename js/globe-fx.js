@@ -326,13 +326,22 @@
     // Real sizes from the start: a pointer event before the first measure() must
     // never divide by zero (a NaN tilt would blank the globe for good).
     var W = Math.max(1, window.innerWidth), H = Math.max(1, window.innerHeight), dpr = 1, dprCap = 1.75;
-    var layout = { cardX: 0, cardY: 0, r: 200, stacked: false, peekX: 0, peekY: 0, peekR: 0 };
+    var layout = { wrapX: 0, wrapY: 0, restX: 0, restY: 0, cardY: 0, r: 200, stacked: false };
 
     function docTop(el) { var r = el.getBoundingClientRect(); return r.top + window.scrollY; }
+    // Document position from offsets: ignores CSS transforms (the hero's
+    // entrance animation), which getBoundingClientRect would bake in.
+    function docOffset(el) {
+        var x = 0, y = 0;
+        while (el) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+        return { x: x, y: y };
+    }
 
     function measure() {
-        W = Math.max(1, window.innerWidth);
-        H = Math.max(1, window.innerHeight);
+        // The canvas's own size, not innerWidth: on Windows the page scrollbar
+        // takes ~15px, and drawing for the wider window squeezed the globe left.
+        W = Math.max(1, canvas.clientWidth || window.innerWidth);
+        H = Math.max(1, canvas.clientHeight || window.innerHeight);
         var cap = lowEnd ? 1 : (W < 700 ? Math.min(1.5, dprCap) : dprCap);
         dpr = Math.min(window.devicePixelRatio || 1, cap);
         canvas.width = Math.round(W * dpr);
@@ -341,18 +350,17 @@
 
         layout.stacked = window.matchMedia('(max-width: 960px)').matches;
         if (lanyard) {
-            var lr = lanyard.getBoundingClientRect();
-            layout.cardX = lr.left + lr.width / 2;
-            layout.cardY = lr.top + window.scrollY + Math.min(lr.height * 0.58, 340);
-            layout.r = layout.stacked ? Math.min(W * 0.36, 210) : Math.max(150, Math.min(lanyard.clientWidth * 0.48, 230));
+            var o = docOffset(lanyard);
+            var card = window.__jpCard;
+            layout.wrapX = o.x;
+            layout.wrapY = o.y;
+            layout.restX = card && card.restX ? card.restX : lanyard.clientWidth / 2;
+            layout.restY = card && card.restY ? card.restY : Math.min(lanyard.clientHeight * 0.58, 340);
+            layout.r = layout.stacked ? Math.min(W * 0.42, 210) : Math.max(150, Math.min(lanyard.clientWidth * 0.48, 230));
         } else {
-            layout.cardX = W * 0.75; layout.cardY = H * 0.5; layout.r = 200;
+            layout.wrapX = 0; layout.wrapY = 0; layout.restX = W * 0.75; layout.restY = H * 0.5; layout.r = 200;
         }
-        // On phones the card sits below the fold, so the globe first peeks in
-        // from the top-right corner and glides down behind the card on scroll.
-        layout.peekX = W - Math.min(W * 0.04, 24);
-        layout.peekY = 70 + docTop(hero);
-        layout.peekR = Math.min(W * 0.36, 210);
+        layout.cardY = layout.wrapY + layout.restY;
 
         chapters = [];
         Object.keys(STORY).forEach(function (id) {
@@ -434,18 +442,13 @@
             out.f = 1;
             return out;
         }
-        if (layout.stacked) {
-            var travel = smooth(scrollY / Math.max(1, layout.cardY - H * 0.5));
-            out.x = lerp(layout.peekX, layout.cardX, travel);
-            out.y = lerp(layout.peekY, layout.cardY, travel) - scrollY;
-            out.r = lerp(layout.peekR, layout.r, travel);
-            out.f = lerp(0.7, 1, travel);
-        } else {
-            out.x = layout.cardX;
-            out.y = layout.cardY - scrollY;
-            out.r = layout.r;
-            out.f = 1;
-        }
+        // Centred on the ID card at every size. While animating, follow the
+        // card's live spot (js/home.js shares it) so the globe swings with it.
+        var card = running ? window.__jpCard : null;
+        out.x = layout.wrapX + (card && card.restX ? card.x : layout.restX);
+        out.y = layout.wrapY + (card && card.restY ? card.y : layout.restY) - scrollY;
+        out.r = layout.r;
+        out.f = 1;
         return out;
     }
     var anchor = { x: 0, y: 0, r: 200, f: 1 };
@@ -599,6 +602,8 @@
             resizeTimer = setTimeout(measure, 150);
         }
         window.addEventListener('resize', onResize);
+        if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(onResize);
+        window.addEventListener('jp:boot-done', function () { setTimeout(onResize, 900); });
         // Section heights change as fonts, images and reels settle.
         if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(doc.body);
 

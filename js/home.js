@@ -210,8 +210,13 @@
         var CLIP_OFFSET = 20; // card top sits just below the strap end, under the clip ring
         var RIBBON_W = 26;
 
-        var width = 0, height = 0, dpr = 1;
+        var width = 0, height = 0, dpr = 1, cardH = 380;
         var STRAP_LENGTH = 150;
+        var heroFx = doc.getElementById('heroFx');
+        var heroEl = doc.getElementById('top');
+        // The card's centre in wrapper coordinates, shared with the particle
+        // globe (js/globe-fx.js) so it stays centred behind the card.
+        var shared = window.__jpCard = { x: 0, y: 0, restX: 0, restY: 0 };
         var SEG_LEN = STRAP_LENGTH / NUM_SEGMENTS;
         var points = [];
 
@@ -224,6 +229,21 @@
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             STRAP_LENGTH = Math.max(110, Math.min(150, Math.round(height * 0.24)));
             SEG_LEN = STRAP_LENGTH / NUM_SEGMENTS;
+            cardH = badge.offsetHeight || cardH;
+            shared.restX = width / 2;
+            shared.restY = ANCHOR_Y + STRAP_LENGTH + CLIP_OFFSET + cardH / 2;
+            placeGlow();
+        }
+
+        // Centre the soft CSS glow (.hero-fx) on the card's resting spot.
+        // Offsets, not getBoundingClientRect, so entrance transforms don't skew it.
+        function placeGlow() {
+            if (!heroFx || !heroEl) return;
+            var x = 0, y = 0, el = wrapper;
+            while (el && el !== heroEl) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; }
+            if (el !== heroEl) return;
+            heroFx.style.setProperty('--fx-x', Math.round(x + shared.restX) + 'px');
+            heroFx.style.setProperty('--fx-y', Math.round(y + shared.restY) + 'px');
         }
 
         function resetPoints() {
@@ -237,6 +257,7 @@
 
         measure();
         resetPoints();
+        shared.x = shared.restX; shared.y = shared.restY;
 
         // Woven strap texture: dark ribbon, accent edges, stitching and a repeating name.
         var strap = doc.createElement('canvas');
@@ -454,6 +475,8 @@
             rotX += (tX - rotX) * 0.14;
 
             var w = badge.offsetWidth || 220;
+            shared.x = end.x;
+            shared.y = end.y + CLIP_OFFSET + cardH / 2;
             badge.style.left = (end.x - w / 2) + 'px';
             badge.style.top = (end.y + CLIP_OFFSET) + 'px';
             badge.style.transform = 'perspective(900px) rotateZ(' + rotZ.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) rotateX(' + rotX.toFixed(2) + 'deg)';
@@ -520,12 +543,24 @@
         window.addEventListener('resize', function () {
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
-                var oldLen = STRAP_LENGTH;
+                var oldLen = STRAP_LENGTH, oldW = width;
                 measure();
                 if (oldLen !== STRAP_LENGTH) resetPoints();
+                else if (oldW !== width) {
+                    // Carry the strap with the new centre, so the card never
+                    // ends up off-centre or clipped after a resize.
+                    var dx = (width - oldW) / 2;
+                    points.forEach(function (p) { p.x += dx; p.oldX += dx; });
+                }
+                // Place the card now, even while the loop sleeps off-screen.
+                step(performance.now());
                 wake();
             }, 120);
         });
+
+        // Web fonts and the boot intro can move the hero after first layout.
+        if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(measure);
+        window.addEventListener('jp:boot-done', function () { setTimeout(measure, 900); });
 
         if ('IntersectionObserver' in window) {
             new IntersectionObserver(function (entries) {
