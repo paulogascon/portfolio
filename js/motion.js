@@ -30,6 +30,8 @@
         var mx = -100, my = -100, rx = -100, ry = -100, raf = 0, shown = false;
         var HOT = 'a, button, [role="button"], summary, label, select, .badge, [data-magnetic]';
         var TEXT = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
+        // Over reading content (text, cards, images) the ring fades back so it never covers what people read.
+        var SOFT = 'p, li, h1, h2, h3, h4, dd, dt, blockquote, img, video, figure, .case, .sample, .service, .card';
 
         function loop() {
             raf = 0;
@@ -53,7 +55,10 @@
             var t = e.target;
             var onText = t.closest && t.closest(TEXT);
             var onHot = !onText && t.closest && t.closest(HOT);
+            var onSoft = !onText && !onHot && t.closest && t.closest(SOFT);
             ring.classList.toggle('is-hot', !!onHot);
+            ring.classList.toggle('is-soft', !!onSoft);
+            dot.classList.toggle('is-soft', !!onSoft);
             ring.classList.toggle('is-text', !!onText);
             dot.classList.toggle('is-text', !!onText);
             // The chat widget has its own UI, so no glow ring on top of it.

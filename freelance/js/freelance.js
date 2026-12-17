@@ -124,27 +124,63 @@
   });
 
   /* ------------------------------------------------------- Preview dialog */
+  // Every page of a sample, flipped inside the page: arrows, keys or a swipe.
   var viewer = $('#viewer');
   var viewerImg = $('#viewerImg');
   var viewerTitle = $('#viewerTitle');
   var viewerOpen = $('#viewerOpen');
   var viewerDownload = $('#viewerDownload');
+  var viewerPrev = $('#viewerPrev');
+  var viewerNext = $('#viewerNext');
+  var viewerCount = $('#viewerCount');
+  var viewerStage = $('#viewerStage');
   var lastTrigger = null;
+  var pageBase = '', pageTotal = 1, pageNow = 1, pageTitle = '';
+
+  function pageSrc(n) { return pageBase + (n < 10 ? '0' : '') + n + '.webp'; }
+
+  function showPage(n) {
+    if (!pageBase) return;
+    pageNow = Math.max(1, Math.min(pageTotal, n));
+    viewerImg.classList.add('is-loading');
+    viewerImg.onload = function () { viewerImg.classList.remove('is-loading'); };
+    viewerImg.src = pageSrc(pageNow);
+    viewerImg.alt = pageTitle + ', page ' + pageNow + ' of ' + pageTotal;
+    viewerCount.textContent = 'Page ' + pageNow + ' of ' + pageTotal;
+    viewerPrev.disabled = pageNow <= 1;
+    viewerNext.disabled = pageNow >= pageTotal;
+    // Warm up the neighbours so flipping feels instant.
+    [pageNow + 1, pageNow - 1].forEach(function (k) {
+      if (k >= 1 && k <= pageTotal) { var im = new Image(); im.src = pageSrc(k); }
+    });
+  }
 
   function openViewer(card, trigger) {
     var title = card.getAttribute('data-title');
     var file = card.getAttribute('data-file');
     var open = card.getAttribute('data-open');
+    var pages = card.getAttribute('data-pages');
+    pageTitle = title;
     viewerTitle.textContent = title;
-    var preview = card.getAttribute('data-preview');
-    // WebP previews fall back to the PNG next to them on very old browsers.
-    viewerImg.onerror = /\.webp$/.test(preview) ? function () { viewerImg.onerror = null; viewerImg.src = preview.replace(/\.webp$/, '.png'); } : null;
-    viewerImg.src = preview;
-    viewerImg.alt = 'Preview pages of ' + title;
     viewerDownload.href = file;
     viewerDownload.setAttribute('download', file.split('/').pop());
     viewerDownload.lastChild.textContent = /\.pptx$/.test(file) ? 'Download PPTX' : /\.docx$/.test(file) ? 'Download DOCX' : 'Download PDF';
-    if (open) { viewerOpen.href = open; viewerOpen.hidden = false; } else { viewerOpen.hidden = true; }
+    // Decks have no PDF: hide the button and clear the old link, so it can
+    // never open the previous sample's file.
+    if (open) { viewerOpen.href = open; viewerOpen.hidden = false; }
+    else { viewerOpen.removeAttribute('href'); viewerOpen.hidden = true; }
+    if (pages) {
+      pageBase = pages;
+      pageTotal = parseInt(card.getAttribute('data-count'), 10) || 1;
+      viewer.classList.toggle('is-single', pageTotal < 2);
+      showPage(1);
+    } else {
+      pageBase = ''; pageTotal = 1;
+      viewer.classList.add('is-single');
+      viewerImg.src = card.getAttribute('data-preview');
+      viewerImg.alt = 'Preview pages of ' + title;
+      viewerCount.textContent = '';
+    }
     lastTrigger = trigger;
     if (typeof viewer.showModal === 'function') {
       viewer.showModal();
@@ -160,6 +196,24 @@
       });
     });
     $('#viewerClose').addEventListener('click', closeViewer);
+    viewerPrev.addEventListener('click', function () { showPage(pageNow - 1); });
+    viewerNext.addEventListener('click', function () { showPage(pageNow + 1); });
+    viewer.addEventListener('keydown', function (e) {
+      if (!pageBase) return;
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); showPage(pageNow + 1); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showPage(pageNow - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); showPage(1); }
+      else if (e.key === 'End') { e.preventDefault(); showPage(pageTotal); }
+    });
+    // Swipe left or right on touch screens.
+    var sx = null, sy = 0;
+    viewerStage.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    viewerStage.addEventListener('touchend', function (e) {
+      if (sx === null || !pageBase) return;
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      sx = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) showPage(pageNow + (dx < 0 ? 1 : -1));
+    }, { passive: true });
     viewer.addEventListener('click', function (e) { if (e.target === viewer) closeViewer(); });
     viewer.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus(); });
   }
