@@ -13,7 +13,7 @@
      after a deck question answers for decks.
    - Suggests the next likely questions as chips after every answer.
    - Has a quote helper that collects the scope and writes a ready message
-     for Messenger or email.
+     for Messenger or email, or fills the Creative Studio inquiry form.
 
    Include on a page with:
    <script src="js/assistant.js" data-base="" defer></script>
@@ -682,6 +682,14 @@
         notes.push(KB.quote.payNote);
         notes.forEach(function (n) { card.appendChild(txt('p', 'pa-sum-note', n)); });
 
+        // One click puts these answers into the Creative Studio inquiry form
+        var quote = { serviceId: s ? s.id : '', serviceName: s ? s.name : '', pkg: Q.pkg ? Q.pkg.name : '',
+            engagement: Q.engagement || '', when: Q.when || '', ready: Q.ready || '', details: Q.details || '' };
+        var fill = el('button', 'pa-fill', ICON_QUOTE + '<span>Fill inquiry form</span>');
+        fill.type = 'button';
+        fill.addEventListener('click', function () { fillInquiry(quote); });
+        card.appendChild(fill);
+
         var box = el('div', 'pa-msg pa-msg--bot pa-draft');
         box.appendChild(txt('p', 'pa-sum-title', 'Ready-to-send message'));
         box.appendChild(txt('pre', 'pa-draft-text', text));
@@ -704,6 +712,15 @@
         bot(card, { then: function () { log.appendChild(box); log.scrollTop = Math.max(0, card.offsetTop - log.offsetTop - 8); }, keepScroll: true });
         Q = null;
         setChips(s ? ['turnaround:' + s.id, 'samples:' + s.id, 'payment', 'process'] : ['services', 'samples', 'payment']);
+    }
+
+    // The studio page (freelance/js/freelance.js) listens for this event. Anywhere
+    // else, keep the answers in this tab and open the form, which picks them up.
+    function fillInquiry(quote) {
+        var ev = new CustomEvent('studio:fill-inquiry', { detail: quote, cancelable: true });
+        if (!doc.dispatchEvent(ev)) { setOpen(false); return; }
+        try { sessionStorage.setItem('studio-quote', JSON.stringify(quote)); } catch (e) { /* the form opens empty */ }
+        location.href = studio('#inquire');
     }
 
     // Messenger can't be pre-filled, so copy the visitor's quote or questions first.

@@ -179,6 +179,73 @@
       </div>
     </section>
 
+    <!-- Before and after -->
+    <section class="section section-alt" id="before-after" aria-labelledby="baTitle">
+      <div class="wrap ba-grid">
+        <div class="ba-copy reveal">
+          <p class="kicker">Before and after</p>
+          <h2 class="h2" id="baTitle">Same words, <em>finished</em> page.</h2>
+          <p class="section-lede">Drag the handle across this sample page. Nothing was rewritten. Only the formatting changed.</p>
+          <ul class="ticks">
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Heading styles instead of caps, underlines and colour</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>A real numbered list instead of typed numbers</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>A table instead of rows of spaces</li>
+            <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Even margins and a page number</li>
+          </ul>
+          <a class="link-arrow" href="#packages" data-tab="tab-word">See Word formatting packages <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        </div>
+
+        <div class="ba reveal" id="ba">
+          <div class="ba-ends">
+            <button class="ba-end" type="button" data-pos="100">Messy draft</button>
+            <button class="ba-end" type="button" data-pos="0">Studio page</button>
+          </div>
+          <div class="ba-stage" id="baStage">
+            <div class="ba-page ba-after" role="img" aria-label="Studio page: the same handover guide with a clear title, a numbered list, a ruled table and a highlighted reminder.">
+              <p class="t">Weekly Handover Guide</p>
+              <p class="lead">Use this page at the end of every Friday shift, so Monday starts without questions.</p>
+              <p class="h">Before you log off</p>
+              <div class="list">
+                <p>Clear the shared inbox to ten messages or fewer.</p>
+                <p>Move unfinished tasks to Monday and name one owner for each.</p>
+                <p>Save new files in the client folder, not on your desktop.</p>
+              </div>
+              <p class="h">Who to contact</p>
+              <div class="table">
+                <p class="th"><span>Topic</span> <span>Owner</span> <span>Reply time</span></p>
+                <p><span>Invoices</span> <span>Finance</span> <span>Same day</span></p>
+                <p><span>Calendar</span> <span>Assistant</span> <span>Two hours</span></p>
+                <p><span>Website</span> <span>Developer</span> <span>Next day</span></p>
+              </div>
+              <p class="callout">If a task has no owner, it has not been handed over.</p>
+              <p class="foot"><span>Weekly Handover Guide</span><span>Page 1</span></p>
+            </div>
+            <div class="ba-page ba-before" role="img" aria-label="Messy draft: a handover guide with mixed fonts, typed numbers, uneven spacing and columns lined up with spaces.">
+              <p class="t">Weekly Handover Guide</p>
+              <p class="lead">Use this page at the end of every Friday shift, so Monday starts without questions.</p>
+              <p class="h h1">Before you log off</p>
+              <div class="list">
+                <p><i class="mk">1)</i> Clear the shared inbox to <b>ten messages</b> or fewer.</p>
+                <p><i class="mk">2.</i> Move unfinished tasks to Monday and <u>name one owner</u> for each.</p>
+                <p><i class="mk">-3</i> Save new files in the client folder, not on your desktop.</p>
+              </div>
+              <p class="h h2x">Who to contact</p>
+              <div class="table">
+                <p class="th"><span>Topic</span> <span>Owner</span> <span>Reply time</span></p>
+                <p><span>Invoices</span> <span>Finance</span> <span>Same day</span></p>
+                <p><span>Calendar</span> <span>Assistant</span> <span>Two hours</span></p>
+                <p><span>Website</span> <span>Developer</span> <span>Next day</span></p>
+              </div>
+              <p class="callout">If a task has no owner, it has not been handed over.</p>
+            </div>
+            <input class="ba-range" id="baRange" type="range" min="0" max="100" step="5" value="50" aria-label="Compare the messy draft with the studio page">
+            <span class="ba-line" aria-hidden="true"></span>
+            <span class="ba-handle" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Services -->
     <section class="section" id="services" aria-labelledby="servicesTitle">
       <div class="wrap">
@@ -462,20 +529,133 @@
       </div>
     </section>
 
-    <!-- Process -->
+    <!-- Process: an interactive timeline. Without JavaScript all five steps show in order. -->
     <section class="section section-alt" id="process" aria-labelledby="processTitle">
       <div class="wrap">
         <div class="section-head reveal">
-          <p class="kicker">04 · Process</p>
+          <p class="kicker">04 · How I work</p>
           <h2 class="h2" id="processTitle">From brief to final files in <em>five</em> steps.</h2>
+          <p class="section-lede">Follow one example job from first message to final folder: an 8-page guide on the Essential package.</p>
         </div>
-        <ol class="steps">
-          <li class="reveal"><span class="step-num">1</span><h3>Brief</h3><p>Send what you need, your deadline and your content with the inquiry builder below.</p></li>
-          <li class="reveal"><span class="step-num">2</span><h3>Quote</h3><p>You get a scope, a price and a delivery date. Work starts when you confirm.</p></li>
-          <li class="reveal"><span class="step-num">3</span><h3>First draft</h3><p>A complete first version, so your feedback can be concrete.</p></li>
-          <li class="reveal"><span class="step-num">4</span><h3>Revisions</h3><p>Comment on the PDF or send a short list. Rounds are set by your package.</p></li>
-          <li class="reveal"><span class="step-num">5</span><h3>Delivery</h3><p>Editable source files plus exports, named and organised in one folder.</p></li>
-        </ol>
+
+        <div class="flow reveal" id="flow">
+          <div class="flow-rail" role="tablist" aria-label="Project steps">
+            <button class="flow-stop" role="tab" type="button" id="stop-1" aria-controls="step-1" aria-selected="true"><span class="step-num">1</span><span>Brief</span></button>
+            <button class="flow-stop" role="tab" type="button" id="stop-2" aria-controls="step-2" aria-selected="false" tabindex="-1"><span class="step-num">2</span><span>Quote</span></button>
+            <button class="flow-stop" role="tab" type="button" id="stop-3" aria-controls="step-3" aria-selected="false" tabindex="-1"><span class="step-num">3</span><span>Draft</span></button>
+            <button class="flow-stop" role="tab" type="button" id="stop-4" aria-controls="step-4" aria-selected="false" tabindex="-1"><span class="step-num">4</span><span>Revisions</span></button>
+            <button class="flow-stop" role="tab" type="button" id="stop-5" aria-controls="step-5" aria-selected="false" tabindex="-1"><span class="step-num">5</span><span>Delivery</span></button>
+          </div>
+
+          <div class="flow-panels">
+            <div class="flow-panel is-active" role="tabpanel" id="step-1" aria-labelledby="stop-1">
+              <div class="flow-copy">
+                <h3>Brief</h3>
+                <p>Send what you need, your deadline and your content with the inquiry builder below.</p>
+                <dl>
+                  <div><dt>You</dt><dd>Fill in the form, or send a message.</dd></div>
+                  <div><dt>Me</dt><dd>Read it, and ask about anything missing.</dd></div>
+                </dl>
+                <button class="btn btn-ghost btn-sm flow-next" type="button">Next: Quote <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+              </div>
+              <div class="flow-art" aria-hidden="true">
+                <div class="art art-brief">
+                  <p>Service: Studio PDF or guide</p><p>Size: 8 pages</p><p>Deadline: flexible</p><p>Content ready: Yes, all of it</p>
+                  <p class="gap">A weekly handover guide for our support team. Screen only.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-panel" role="tabpanel" id="step-2" aria-labelledby="stop-2">
+              <div class="flow-copy">
+                <h3>Quote</h3>
+                <p>You get a scope, a price and a delivery date. Work starts when you confirm.</p>
+                <dl>
+                  <div><dt>You</dt><dd>Confirm, or ask for a different scope.</dd></div>
+                  <div><dt>Me</dt><dd>Write down the amount, payment method and timing.</dd></div>
+                </dl>
+                <button class="btn btn-ghost btn-sm flow-next" type="button">Next: Draft <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+              </div>
+              <div class="flow-art" aria-hidden="true">
+                <div class="art art-quote">
+                  <p class="art-title">Weekly Handover Guide</p>
+                  <p><span>Scope</span><b>8 pages, cover and interior</b></p>
+                  <p><span>Delivery</span><b>3–4 working days</b></p>
+                  <p><span>Revisions</span><b>1 round</b></p>
+                  <p><span>Price</span><b>Set after the brief</b></p>
+                  <p class="ok"><svg class="i"><use href="#i-check"/></svg>Confirmed by you</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-panel" role="tabpanel" id="step-3" aria-labelledby="stop-3">
+              <div class="flow-copy">
+                <h3>Draft</h3>
+                <p>A complete first version, so your feedback can be concrete.</p>
+                <dl>
+                  <div><dt>You</dt><dd>Send any content still missing. Turnaround counts from when it's complete.</dd></div>
+                  <div><dt>Me</dt><dd>Lay out every page, not just a sample.</dd></div>
+                </dl>
+                <button class="btn btn-ghost btn-sm flow-next" type="button">Next: Revisions <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+              </div>
+              <div class="flow-art" aria-hidden="true">
+                <div class="art art-page">
+                  <p class="art-title">Weekly Handover Guide</p>
+                  <i></i><i></i><i class="s"></i>
+                  <p class="art-h">Before you log off</p>
+                  <i></i><i class="s"></i>
+                  <p class="art-h">Who to contact</p>
+                  <div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-panel" role="tabpanel" id="step-4" aria-labelledby="stop-4">
+              <div class="flow-copy">
+                <h3>Revisions</h3>
+                <p>Comment on the PDF or send a short list. Rounds are set by your package.</p>
+                <dl>
+                  <div><dt>You</dt><dd>Mark what to change, all in one go.</dd></div>
+                  <div><dt>Me</dt><dd>Make the changes and send the page back.</dd></div>
+                </dl>
+                <button class="btn btn-ghost btn-sm flow-next" type="button">Next: Delivery <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></button>
+              </div>
+              <div class="flow-art" aria-hidden="true">
+                <div class="art-marked">
+                <div class="art art-page">
+                  <p class="art-title">Weekly Handover Guide</p>
+                  <i></i><i></i><i class="s"></i>
+                  <p class="art-h">Before you log off</p>
+                  <i></i><i class="s"></i>
+                  <p class="art-h">Who to contact</p>
+                  <div class="cells"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <p class="art-note n1">Larger title, please</p>
+                <p class="art-note n2">Add a row for IT</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="flow-panel" role="tabpanel" id="step-5" aria-labelledby="stop-5">
+              <div class="flow-copy">
+                <h3>Delivery</h3>
+                <p>Editable source files plus exports, named and organised in one folder.</p>
+                <dl>
+                  <div><dt>You</dt><dd>Open the files and keep the source.</dd></div>
+                  <div><dt>Me</dt><dd>Send the PDF and the file it was built from.</dd></div>
+                </dl>
+                <a class="btn btn-solid btn-sm" href="#inquire">Start your brief <svg class="i" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </div>
+              <div class="flow-art" aria-hidden="true">
+                <div class="art art-files">
+                  <p class="art-title">Weekly Handover Guide</p>
+                  <p><svg class="i pdf"><use href="#i-pdf"/></svg><b>Weekly_Handover_Guide.pdf</b><span>Screen-ready</span></p>
+                  <p><svg class="i src"><use href="#i-copy"/></svg><b>Source</b><span>The editable files behind it</span></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -490,9 +670,10 @@
 
         <div class="builder">
           <form class="builder-form reveal" id="inquiryForm" novalidate>
+            <p class="fill-note" id="fillNote" role="status"></p>
             <div class="field">
               <label for="fName">Your name</label>
-              <input id="fName" name="name" type="text" autocomplete="name" required>
+              <input id="fName" name="name" type="text" autocomplete="name" aria-describedby="fillNote" required>
             </div>
             <div class="field-row">
               <div class="field">
@@ -521,7 +702,8 @@
               </div>
               <div class="field">
                 <label for="fDeadline">Deadline</label>
-                <input id="fDeadline" name="deadline" type="date">
+                <input id="fDeadline" name="deadline" type="date" aria-describedby="timingNote">
+                <p class="timing-note" id="timingNote" hidden><span id="timingText"></span><button type="button" id="timingClear" aria-label="Clear the timing from your quote">Clear</button></p>
               </div>
             </div>
             <fieldset class="field">

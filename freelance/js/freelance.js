@@ -108,6 +108,105 @@
     });
   });
 
+  // Links that land on one package tab, such as the before/after section's.
+  $$('a[data-tab]').forEach(function (a) {
+    a.addEventListener('click', function () { selectTab(document.getElementById(a.getAttribute('data-tab'))); });
+  });
+
+  /* -------------------------------------------------- Before/after slider */
+  // The range input carries keyboard and screen reader use. Pointer drags work
+  // on the whole page; vertical swipes still scroll (touch-action: pan-y).
+  var ba = $('#ba');
+  if (ba) {
+    var baStage = $('#baStage');
+    var baRange = $('#baRange');
+    var baDrag = null;
+
+    var setBa = function (pct, ease) {
+      pct = Math.max(0, Math.min(100, pct));
+      ba.classList.remove('is-sweeping');
+      ba.classList.toggle('is-easing', !!ease);
+      ba.style.setProperty('--pos', pct + '%');
+      baRange.value = pct;
+      var shown = Math.round(pct);
+      baRange.setAttribute('aria-valuetext', shown + '% messy draft, ' + (100 - shown) + '% studio page');
+    };
+    var baAt = function (e) {
+      var r = baStage.getBoundingClientRect();
+      return (e.clientX - r.left) / r.width * 100;
+    };
+    var endBa = function () { baDrag = null; baStage.classList.remove('is-dragging'); };
+
+    baRange.addEventListener('input', function () { setBa(+baRange.value, true); });
+    baStage.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    baStage.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0 || !e.isPrimary) return;
+      baDrag = { x: e.clientX, moved: e.pointerType !== 'touch' };
+      baStage.setPointerCapture(e.pointerId);
+      // A finger may be about to scroll, so touch waits for a sideways move or a tap.
+      if (baDrag.moved) { baStage.classList.add('is-dragging'); setBa(baAt(e), true); }
+    });
+    baStage.addEventListener('pointermove', function (e) {
+      if (!baDrag) return;
+      if (!baDrag.moved && Math.abs(e.clientX - baDrag.x) < 6) return;
+      if (baDrag.moved && e.clientX === baDrag.x) return;
+      baDrag.moved = true;
+      baStage.classList.add('is-dragging');
+      setBa(baAt(e));
+    });
+    baStage.addEventListener('pointerup', function (e) {
+      if (baDrag && !baDrag.moved) setBa(baAt(e), true);
+      endBa();
+    });
+    baStage.addEventListener('pointercancel', endBa);
+    $$('.ba-end', ba).forEach(function (b) {
+      b.addEventListener('click', function () { setBa(+b.getAttribute('data-pos'), true); });
+    });
+    setBa(50);
+
+    // First time on screen, the handle sweeps in to show that it moves.
+    if ('IntersectionObserver' in window && !reduceMotion) {
+      setBa(92);
+      var baSeen = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        baSeen.disconnect();
+        if (baDrag || ba.style.getPropertyValue('--pos') !== '92%') return;
+        setBa(50);
+        ba.classList.add('is-sweeping');
+      }, { threshold: 0.45 });
+      baSeen.observe(baStage);
+    }
+  }
+
+  /* ----------------------------------------------------- Process timeline */
+  var flow = $('#flow');
+  if (flow) {
+    var stops = $$('.flow-stop', flow);
+    var goStep = function (n, focus) {
+      stops.forEach(function (s, i) {
+        var on = i === n;
+        s.setAttribute('aria-selected', on ? 'true' : 'false');
+        s.tabIndex = on ? 0 : -1;
+        s.classList.toggle('is-done', i < n);
+        document.getElementById(s.getAttribute('aria-controls')).classList.toggle('is-active', on);
+      });
+      flow.style.setProperty('--step', n + 1);
+      if (focus) stops[n].focus({ preventScroll: true });
+    };
+    stops.forEach(function (stop, i) {
+      stop.addEventListener('click', function () { goStep(i); });
+      stop.addEventListener('keydown', function (e) {
+        var n = { ArrowRight: (i + 1) % stops.length, ArrowLeft: (i - 1 + stops.length) % stops.length, Home: 0, End: stops.length - 1 }[e.key];
+        if (n === undefined) return;
+        e.preventDefault();
+        goStep(n, true);
+      });
+    });
+    $$('.flow-next', flow).forEach(function (btn, i) {
+      btn.addEventListener('click', function () { goStep(i + 1, true); });
+    });
+  }
+
   /* ------------------------------------------------------- Sample filters */
   var filters = $$('.filter');
   var samples = $$('.sample');
@@ -265,6 +364,20 @@
     return d.toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
   }
 
+  // Timing words from the quote helper ("within 2 weeks"), shown under the date
+  // until the visitor picks their own.
+  var timing = null;
+  function setTiming(t) {
+    timing = t;
+    $('#timingNote').hidden = !t;
+    $('#timingText').textContent = t ? (t.label === 'Start' ? 'Start: ' + t.text.toLowerCase() : t.text) : '';
+  }
+  function deadlineLine() {
+    var date = formatDate(fDeadline.value);
+    if (!timing) return 'Deadline: ' + (date || 'flexible');
+    return timing.label + ': ' + (date ? date + ' (' + timing.text.toLowerCase() + ')' : timing.text);
+  }
+
   function buildMessage() {
     var ready = (form.querySelector('input[name="ready"]:checked') || {}).value || '';
     var name = fName.value.trim();
@@ -276,7 +389,7 @@
     lines.push('Service: ' + (fService.value || '(not chosen yet)'));
     if (fPackage.value) lines.push('Package: ' + fPackage.value);
     if (fSize.value.trim()) lines.push('Size: ' + fSize.value.trim());
-    lines.push('Deadline: ' + (formatDate(fDeadline.value) || 'flexible'));
+    lines.push(deadlineLine());
     lines.push('Content ready: ' + ready);
     if (fNotes.value.trim()) {
       lines.push('');
@@ -346,6 +459,7 @@
     form.addEventListener('input', render);
     form.addEventListener('change', function (e) {
       if (e.target === fService) fillPackages(fService.value);
+      if (e.target === fDeadline) setTiming(null);
       if (!formError.hidden) validate();
       render();
     });
@@ -393,5 +507,69 @@
         setTimeout(function () { fName.focus({ preventScroll: true }); }, reduceMotion ? 0 : 450);
       });
     });
+
+    /* Filled from "Ask Paulo's AI": the quote helper sends its answers here. On
+       this page they arrive as an event; from the homepage, through sessionStorage. */
+    var SERVICE_BY_ID = { decks: 'Presentation deck', pdfs: 'Studio PDF or guide', word: 'Word formatting and proofreading', resume: 'Resume', video: 'Video edit' };
+    var fillNote = $('#fillNote');
+    var lastFill = '';
+
+    $('#timingClear').addEventListener('click', function () { setTiming(null); fDeadline.value = ''; render(); fDeadline.focus(); });
+
+    // "Within a week" and friends become the last day that still fits.
+    var dateFor = function (when) {
+      var d = new Date();
+      if (when === 'Within a week') d.setDate(d.getDate() + 7);
+      else if (when === 'Within 2 weeks') d.setDate(d.getDate() + 14);
+      else if (when === 'This month') d.setMonth(d.getMonth() + 1, 0);
+      else return '';
+      var two = function (n) { return (n < 10 ? '0' : '') + n; };
+      return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+    };
+
+    var fillFromQuote = function (q) {
+      // Homepage services (VA work, websites, automation) aren't in the studio list, so add the one picked.
+      var service = SERVICE_BY_ID[q.serviceId] || q.serviceName || 'Not sure yet';
+      fService.value = service;
+      if (fService.value !== service) { fService.add(new Option(service, service)); fService.value = service; }
+      fillPackages(service, q.pkg);
+
+      var isStart = q.engagement === 'Full-time' || q.engagement === 'Part-time';
+      fDeadline.value = isStart ? '' : dateFor(q.when);
+      setTiming(q.when && q.when !== 'Flexible' ? { label: isStart ? 'Start' : 'Deadline', text: q.when } : null);
+
+      $$('input[name="ready"]', form).forEach(function (r) { if (r.value === q.ready) r.checked = true; });
+
+      // Replace an earlier fill, but never text the visitor typed.
+      var brief = [q.engagement ? 'Engagement: ' + q.engagement : '', q.details || ''].filter(Boolean).join('\n');
+      var typed = (lastFill ? fNotes.value.replace(lastFill, '') : fNotes.value).trim();
+      fNotes.value = [typed, brief].filter(Boolean).join('\n');
+      lastFill = brief;
+
+      formError.hidden = true;
+      [fName, fService].forEach(function (el) { el.removeAttribute('aria-invalid'); });
+      render();
+
+      fillNote.textContent = 'Filled in from your quote. Check the details, ' + (fName.value.trim() ? '' : 'add your name, ') + 'then tick the box at the bottom.';
+      [fService, fPackage, fDeadline, fNotes].forEach(function (el) {
+        el.classList.remove('is-filled');
+        if (!el.value) return;
+        void el.offsetWidth; // restart the highlight on a second fill
+        el.classList.add('is-filled');
+      });
+      revealTarget('#inquire');
+      // The wrapper, not the form: the form is still sliding into place as it reveals.
+      form.parentNode.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+      setTimeout(function () { fName.focus({ preventScroll: true }); }, reduceMotion ? 0 : 450);
+    };
+
+    document.addEventListener('studio:fill-inquiry', function (e) { e.preventDefault(); fillFromQuote(e.detail); });
+    try {
+      var saved = sessionStorage.getItem('studio-quote');
+      if (saved) {
+        sessionStorage.removeItem('studio-quote');
+        fillFromQuote(JSON.parse(saved));
+      }
+    } catch (e) { /* storage unavailable */ }
   }
 })();

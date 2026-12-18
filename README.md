@@ -24,6 +24,7 @@ Full-time remote creative technologist from Bacolod City, Philippines. Available
 - Video reels that lazy-load ~250px before they scroll in, play muted while on screen (or on hover), pause when you scroll past, with a one-tap sound toggle
 - Workflow diagrams for the video, document and knowledge-ops pipelines
 - Inquiry builder that writes a ready message for Messenger or email, with an optional PayMaya quote request
+- On `/freelance/`: a before/after document slider (mouse, touch and keyboard), a five-step "How I work" timeline, and a "Fill inquiry form" button in the quote helper that fills the inquiry builder
 - Dark and light themes (shared with `/freelance/`), skip link, visible focus states
 
 ## Stack
