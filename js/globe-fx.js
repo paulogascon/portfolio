@@ -186,6 +186,43 @@
        only check the result once it's done, so the main thread never stalls. */
     var gl = null, prog = null, U = {}, total = 0;
 
+    /* While the browser draws a page for the first time, its graphics process is
+       busy for up to a second or so. The first WebGL call has to wait for an
+       answer from it, and on the page's own thread that wait freezes
+       everything. So a tiny worker does the waiting: it keeps asking until the
+       answers come back fast, and only then does the globe start. */
+    var PROBE = [
+        'var g=null,calm=0;',
+        'try{g=new OffscreenCanvas(1,1).getContext("webgl");}catch(e){}',
+        'function ask(){',
+        '  var t=performance.now();',
+        '  g.getError();',   // has to wait for the graphics process to answer
+        '  calm=performance.now()-t<20?calm+1:0;',
+        '  if(calm>=3)postMessage(1);else setTimeout(ask,30);',
+        '}',
+        'if(g)ask();else postMessage(0);'
+    ].join('\n');
+    var PROBE_MAX = 5000;   // never keep the globe waiting longer than this
+
+    function whenGpuFree(done) {
+        if (!window.OffscreenCanvas || !window.Worker) { done(); return; }
+        var worker = null, url = '', timer = 0, over = false;
+        function finish() {
+            if (over) return;
+            over = true;
+            clearTimeout(timer);
+            if (worker) worker.terminate();
+            if (url) URL.revokeObjectURL(url);
+            done();
+        }
+        try {
+            url = URL.createObjectURL(new Blob([PROBE], { type: 'text/javascript' }));
+            worker = new Worker(url);
+            worker.onmessage = worker.onerror = finish;
+            timer = setTimeout(finish, PROBE_MAX);
+        } catch (e) { finish(); }
+    }
+
     function setup() {
         try {
             // Opaque, and never `desynchronized`: some Android phones show a
@@ -703,10 +740,11 @@
         if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: wait });
         else setTimeout(fn, Math.min(300, wait));
     }
+    function start() { whenGpuFree(setup); }
     // During the boot intro, start soon (the intro covers the page and the
     // globe has to be ready for its burst). Otherwise wait until the page has
     // loaded and the browser is idle.
-    if (waitBoot) whenIdle(setup, 250);
-    else if (doc.readyState === 'complete') whenIdle(setup, 1200);
-    else window.addEventListener('load', function () { whenIdle(setup, 1200); });
+    if (waitBoot) whenIdle(start, 250);
+    else if (doc.readyState === 'complete') whenIdle(start, 1200);
+    else window.addEventListener('load', function () { whenIdle(start, 1200); });
 })();
