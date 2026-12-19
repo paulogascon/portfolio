@@ -1041,6 +1041,23 @@ main:focus-visible { outline: none; }
 :root[data-theme="light"] .case-cover--shot .shot-dark { display: none; }
 @media (prefers-reduced-motion: reduce) { .case:hover .case-cover--shot img { transform: none; } }
 
+/* Sample client sites: one strip under the real projects */
+.work-demos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-5);
+    margin-top: var(--space-5);
+    padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+}
+.work-demos > div { display: grid; gap: 0.5rem; flex: 1 1 20rem; }
+.work-demos p { color: var(--muted); max-width: 60ch; text-wrap: pretty; }
+
 @media (max-width: 860px) {
     .cases { grid-template-columns: minmax(0, 1fr); }
 }
