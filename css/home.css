@@ -767,7 +767,7 @@ main:focus-visible { outline: none; }
     z-index: 2;
     transform-origin: 50% 0;
     cursor: grab;
-    will-change: transform, left, top;
+    will-change: transform;
     touch-action: pan-y;
     border-radius: 18px;
 }
