@@ -761,13 +761,14 @@
             var tz = $('#bTimezone').value;
             var start = $('#bStart').value;
             var note = ($('#bNote').value || '').trim();
-            var paymaya = $('#bPaymaya').checked;
+            var paymayaBox = $('#bPaymaya'); // homepage only
+            var paymaya = !!(paymayaBox && paymayaBox.checked);
 
             var lines = [];
-            lines.push('Hi JP! I found your portfolio and would like to work with you.');
+            lines.push(form.getAttribute('data-greeting') || 'Hi JP! I found your portfolio and would like to work with you.');
             lines.push('');
             if (name) lines.push('Name: ' + name);
-            lines.push('Services: ' + (services.length ? services.join(', ') : 'Not sure yet, happy to talk it through'));
+            lines.push((form.getAttribute('data-services-label') || 'Services') + ': ' + (services.length ? services.join(', ') : 'Not sure yet, happy to talk it through'));
             if (engagement) lines.push('Engagement: ' + engagement);
             lines.push('My time zone: ' + tz);
             lines.push('Start: ' + start);

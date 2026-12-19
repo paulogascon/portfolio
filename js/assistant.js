@@ -17,7 +17,7 @@
 
    Include on a page with:
    <script src="js/assistant.js" data-base="" defer></script>
-   (data-base="../" from /freelance/)
+   (data-base="../" from /freelance/ and /va/)
    The script loads css/assistant.css itself and shows the launcher once the
    styles are in. The knowledge base loads when the browser is idle or when
    the visitor reaches for the launcher, whichever comes first.
@@ -38,7 +38,7 @@
     /* ------------------------------------------------------------------
        Links: answers use [[tokens]] so the same text works on both pages
        ------------------------------------------------------------------ */
-    function home(hash) { return onStudio ? BASE + hash : hash; }
+    function home(hash) { return BASE + hash; } // BASE is empty on the homepage
     function studio(hash) { return onStudio ? (hash || './') : BASE + 'freelance/' + hash; }
     function a(href, label, ext, extra) {
         return '<a href="' + href + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + (extra || '') + '>' + label + '</a>';
@@ -49,7 +49,8 @@
         reels: function () { return a(home('#videos'), 'Reels'); },
         workflows: function () { return a(home('#proof'), 'Workflows'); },
         about: function () { return a(home('#about'), 'About'); },
-        contact: function () { return a(home('#contact'), 'contact section'); },
+        contact: function () { return a(onStudio ? home('#contact') : '#contact', 'contact section'); },
+        va: function () { return a(BASE + 'va/', 'virtual assistant page'); },
         studio: function () { return a(studio(''), 'Creative Studio'); },
         packages: function () { return a(studio('#packages'), 'studio packages'); },
         samples: function () { return a(studio('#samples'), 'Studio samples'); },
@@ -74,7 +75,7 @@
             .replace(/\[\[(file|case):([^|\]]+)\|([^\]]+)\]\]/g, function (m, kind, target, label) {
                 if (kind === 'file') return a(BASE + target, label, true);
                 // Case studies are dialogs on the homepage
-                return onStudio ? a(BASE + '#work', label) : a('#work', label, false, ' data-pa-case="' + target + '"');
+                return BASE ? a(BASE + '#work', label) : a('#work', label, false, ' data-pa-case="' + target + '"');
             })
             .replace(/\[\[(\w+)\]\]/g, function (m, key) { return LINKS[key] ? LINKS[key]() : m; });
     }

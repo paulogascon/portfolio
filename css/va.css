@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Virtual assistant page (/va/). Loads after home.css and uses its tokens.
+   ========================================================================== */
+
+/* Section numbers: a darker orange in the light theme, so they stay readable */
+:root[data-theme="light"] .kicker span { color: #98330c; }
+
+/* ---------- Hero ---------- */
+.va-hero { padding-bottom: var(--space-8); }
+.va-hero-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(2rem, 1rem + 3vw, 4rem);
+}
+.va-desk > a { display: block; border: 1px solid var(--line-strong); border-radius: var(--radius-m); overflow: hidden; box-shadow: var(--shadow); }
+.va-desk > a img { width: 100%; transition: transform 0.7s var(--ease-out); }
+.va-desk > a:hover img { transform: scale(1.02); }
+.va-desk figcaption { margin-top: var(--space-3); color: var(--muted); font-size: 0.92rem; }
+
+/* ---------- Tasks ---------- */
+.va-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); overflow: hidden; }
+.va-col { padding: clamp(1.25rem, 1rem + 1.4vw, 2.25rem); }
+.va-col--ask { border-left: 1px solid var(--line); background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.va-col h3 { font-family: var(--font-display); font-size: var(--step-2); font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: var(--space-4); }
+.va-list li { padding-block: 0.8rem; border-top: 1px solid var(--line); color: var(--muted); text-wrap: pretty; }
+.va-list b { color: var(--text); }
+.va-tools { margin-top: var(--space-5); }
+
+/* ---------- First week ---------- */
+.va-week { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-5); }
+.va-week li { padding-top: var(--space-4); border-top: 2px solid var(--accent); }
+.va-week span { color: var(--accent-text); font-size: 0.88rem; font-weight: 600; }
+.va-week h3 { margin: 0.2rem 0 0.4rem; font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; letter-spacing: -0.02em; }
+.va-week p { color: var(--muted); font-size: 0.95rem; text-wrap: pretty; }
+
+.va-report-row { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(1.75rem, 1rem + 3vw, 4rem); margin-top: var(--space-8); }
+.va-report-copy { display: grid; gap: var(--space-3); }
+.va-report-copy p { color: var(--muted); max-width: 46ch; }
+.va-report { border-radius: var(--radius-m); background: var(--card-paper); color: var(--card-ink); box-shadow: var(--shadow); border: 1px solid var(--line); padding: clamp(1.1rem, 0.9rem + 1vw, 1.75rem); }
+.va-report-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 1rem; padding-bottom: 0.75rem; border-bottom: 2px solid currentColor; }
+.va-report-head b { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; }
+.va-report-head span { font-size: 0.85rem; color: #57524a; }
+.va-report dl div { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: 0.15rem 1rem; padding-block: 0.65rem; border-bottom: 1px solid rgba(20, 20, 20, 0.14); }
+.va-report dl div:last-child { border-bottom: 0; padding-bottom: 0; }
+.va-report dt { font-weight: 600; }
+.va-report dd { color: #3d3933; }
+
+/* ---------- Samples ---------- */
+.va-samples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
+.va-cover { aspect-ratio: 8 / 5; }
+.va-samples .case-title { font-size: var(--step-1); }
+.va-links { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.35rem; }
+
+/* ---------- Hours ---------- */
+.va-hours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(2rem, 1rem + 4vw, 5rem); }
+.va-hours-copy { display: grid; gap: var(--space-4); }
+.va-hours-copy .kicker { justify-self: start; }
+.va-hours .clock-card { margin-top: var(--space-3); }
+.va-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.va-table th, .va-table td { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.va-table thead th { padding-top: 0; color: var(--muted); font-size: 0.88rem; font-weight: 500; border-bottom-color: var(--line-strong); }
+.va-table tbody th { font-weight: 600; }
+.va-table th:last-child, .va-table td { text-align: right; }
+.va-table td { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* ---------- Questions ---------- */
+.va-faq-grid { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 1rem + 4vw, 5rem); align-items: start; }
+.va-faq-grid .section-head { margin-bottom: 0; }
+.va-faq details { border-bottom: 1px solid var(--line); }
+.va-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding-block: 0.85rem; cursor: pointer; font-size: var(--step-1); font-weight: 600; list-style: none; }
+.va-faq summary::-webkit-details-marker { display: none; }
+.va-faq summary::after { content: ""; flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.3rem; border: solid var(--accent-text); border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform 0.25s var(--ease-out); }
+.va-faq details[open] summary::after { transform: translateY(25%) rotate(225deg); }
+.va-faq details p { padding-bottom: 1.25rem; max-width: 64ch; color: var(--muted); text-wrap: pretty; }
+.va-faq p a { color: var(--accent-text); }
+
+/* ---------- Smaller screens ---------- */
+@media (max-width: 960px) {
+    .va-hero-grid, .va-report-row, .va-hours, .va-faq-grid { grid-template-columns: minmax(0, 1fr); }
+    .va-week { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .va-week li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
+    .va-week li:last-child { border-bottom: 1px solid var(--line); }
+    .va-week span { padding-top: 0.15rem; }
+    .va-week h3 { margin-top: 0; }
+    .va-week p { grid-column: 2; }
+    .va-samples { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 680px) {
+    .va-split { grid-template-columns: minmax(0, 1fr); }
+    .va-col--ask { border-left: 0; border-top: 1px solid var(--line); }
+    .va-report dl div { grid-template-columns: minmax(0, 1fr); }
+}

@@ -7,14 +7,14 @@
 
    Rules this file follows:
    - No prices. The site says every project is quoted after a short brief.
-   - Payment is PayMaya (Maya) for PH clients, other methods by arrangement.
+   - Payment is PayMaya (Maya) only. US and UK clients can send to it with Remitly or Western Union.
    - Design and formatting only, never academic ghostwriting.
    - No invented clients, results or metrics.
 
    Link tokens inside answers (expanded by assistant.js for each page):
      [[services]] [[work]] [[reels]] [[workflows]] [[about]] [[contact]]
      [[studio]] [[packages]] [[samples]] [[process]] [[inquire]] [[faq]]
-     [[policy]] [[resume]] [[email]] [[messenger]] [[facebook]] [[github]]
+     [[va]] [[policy]] [[resume]] [[email]] [[messenger]] [[facebook]] [[github]]
      [[file:freelance/samples/pdf/X.pdf|Label]]   a file, from the site root
      [[case:case-video|Label]]                    opens a homepage case study
    Text tokens: {{time}} (current time in Bacolod)
@@ -84,7 +84,7 @@ window.PAULO_KB = {
             k: { va: 4, virtual: 2, assistant: 2, assistance: 2, admin: 3, inbox: 3, emails: 2, calendar: 3, scheduling: 3, schedule: 1.5,
                  meetings: 2, expense: 3, expenses: 3, bills: 2, tracker: 2, trackers: 2, sop: 2, sops: 2, gmail: 2, outlook: 2,
                  secretary: 3, executive: 2, data: 1, entry: 1, followups: 2, excel: 1.5, sheets: 1.5, spreadsheet: 3, spreadsheets: 3 },
-            overview: 'As your virtual assistant, Paulo handles:<ul><li>Inbox triage, drafting and follow-ups</li><li>Calendar and meeting scheduling across US/UK hours</li><li>Expense and bill tracking in Sheets or Excel</li><li>SOPs, trackers and tidy file systems</li></ul>Tools: Gmail, Outlook, Google Workspace, Microsoft 365, Calendly, Notion and Slack.',
+            overview: 'As your virtual assistant, Paulo handles:<ul><li>Inbox triage, drafting and follow-ups</li><li>Calendar and meeting scheduling across US/UK hours</li><li>Expense and bill tracking in Sheets or Excel</li><li>SOPs, trackers and tidy file systems</li></ul>Tools: Gmail, Outlook, Google Workspace, Microsoft 365, Calendly, Notion and Slack. The first-week plan is on the [[va]].',
             timing: 'VA work is ongoing rather than a fixed package. Paulo is available <b>full-time, 40+ hours a week</b>, and open to US and UK shifts. Part-time and one-off admin projects work too. Hours and start date are agreed directly with him.',
             files: 'You get the working files in your own tools: trackers in Sheets or Excel, SOPs as documents, and a tidy folder system.',
             revisions: 'VA work is ongoing, so changes are part of the job. You agree the routine and reporting with Paulo at the start.',
@@ -234,7 +234,7 @@ window.PAULO_KB = {
 
         { id: 'payment', k: { pay: 4, payment: 4, payments: 4, paymaya: 5, gcash: 4, paypal: 4, wise: 3, bank: 3, invoice: 3, invoices: 3, method: 2, methods: 2,
                deposit: 3, downpayment: 4, upfront: 3, card: 2, credit: 1.5, transfer: 2, crypto: 2, remitly: 3, western: 2 },
-          a: 'Paulo uses <b>PayMaya (Maya)</b> for clients in the Philippines. He doesn\'t use GCash. Other methods can be arranged for international clients. The amount, method and timing are written into your quote before any work starts.',
+          a: 'Paulo is paid through <b>PayMaya (Maya)</b>. He doesn\'t use GCash. From the US or UK, you can send money to his Maya account with Remitly or Western Union. The amount, method and timing are written into your quote before any work starts.',
           next: ['quote', 'process', 'rates'] },
 
         { id: 'policy', k: { essay: 5, essays: 5, thesis: 5, research: 2.5, homework: 5, assignment: 5, assignments: 5, exam: 5, exams: 5, quiz: 5,
@@ -366,7 +366,7 @@ window.PAULO_KB = {
         engagement: ['Full-time', 'Part-time', 'One-off project'],
         ready: ['Yes, all of it', 'Partly', 'Not yet'],
         priceNote: 'Price: quoted by Paulo after he reads your brief. The site doesn\'t list fixed prices, so I won\'t guess one.',
-        payNote: 'Payment: PayMaya (Maya) for clients in the Philippines; other methods by arrangement.',
+        payNote: 'Payment: PayMaya (Maya). US and UK clients can send money to it with Remitly or Western Union.',
         rushNote: 'Tight deadline? A 24-hour rush is available on request, depending on scope.'
     }
 };
