@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" data-type="service">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penmoor · Workflow automation for operations teams (sample site)</title>
+<meta name="description" content="Penmoor builds and runs workflow automations for operations teams of 10 to 200 people. Fixed-price builds, most live in 14 working days.">
+<meta name="page-type" content="service">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#f3f0e8">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paulogascon.github.io/portfolio/demos/automation/">
+<meta property="og:title" content="Sample automation agency site by Paulo Gascon">
+<meta property="og:description" content="Penmoor is a made-up company. Try the savings calculator and the workflow run.">
+<meta property="og:image" content="https://paulogascon.github.io/portfolio/demos/previews/automation.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181d'/%3E%3Cpath d='M9 22V10h7a4 4 0 0 1 0 8h-7' fill='none' stroke='%23e5482d' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f3f0e8; --paper-2:#ebe6da; --card:#fbfaf6; --ink:#16181d; --ink-2:#3b3f48; --muted:#6b6f78;
+  --line:#d9d3c4; --signal:#e5482d; --signal-ink:#b8331c; --teal:#0f5c5a; --teal-soft:#d5e6e2;
+  --ok:#1f7a4d;
+  --display:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --text:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
+  --wrap:1200px; --gutter:clamp(20px,4vw,48px); --r:10px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--text);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.01em;margin:0;line-height:1.05;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{width:min(var(--wrap),100% - 2*var(--gutter));margin-inline:auto}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px;border-radius:4px}
+.eyebrow{font:600 13px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.lede{font-size:clamp(17px,1.4vw,19px);color:var(--ink-2);max-width:56ch}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--ink);font:600 16px/1 var(--text);text-decoration:none;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 200ms ease,color 200ms ease}
+.btn--primary{background:var(--ink);color:var(--paper)}
+.btn--ghost{background:transparent;color:var(--ink)}
+.btn .arr{transition:transform 200ms var(--ease-out)}
+.btn:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){
+  .btn--primary:hover{background:var(--signal);border-color:var(--signal)}
+  .btn--ghost:hover{background:var(--ink);color:var(--paper)}
+  .btn:hover .arr{transform:translateX(3px)}
+}
+.link{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size 260ms var(--ease-out);padding-bottom:2px}
+@media (hover:hover){.link:hover{background-size:100% 1.5px}}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color 200ms ease}
+.nav.is-stuck{border-color:var(--line)}
+.nav__in{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font:700 21px/1 var(--display);text-decoration:none;letter-spacing:-.01em}
+.brand svg{width:28px;height:28px}
+.nav__links{display:flex;gap:28px;align-items:center;list-style:none;margin:0;padding:0;font-size:15px}
+.nav__links a:not(.btn){text-decoration:none;color:var(--ink-2)}
+.nav__links .btn{min-height:42px;padding:0 18px;font-size:15px}
+.menu-btn{display:none;min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;font:600 15px var(--text);padding:0 16px;cursor:pointer}
+
+/* sections */
+main>section{padding-block:clamp(72px,9vw,120px);min-height:min(100svh,900px);display:flex;flex-direction:column;justify-content:center}
+.sec-head{display:grid;gap:16px;margin-bottom:clamp(36px,5vw,56px);max-width:760px}
+.sec-head h2{font-size:clamp(34px,4.4vw,56px)}
+
+/* hero */
+.hero{min-height:calc(100svh - 102px)!important;padding-block:clamp(40px,6vw,72px)!important}
+.hero__grid{display:grid;grid-template-columns:1.02fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(42px,5.6vw,76px);margin:18px 0 22px}
+.hero h1 em{font-style:normal;color:var(--signal)}
+.hero__facts{display:flex;gap:28px;margin:28px 0 34px;padding:0;list-style:none;flex-wrap:wrap}
+.hero__facts li{display:grid;gap:2px}
+.hero__facts b{font:600 30px/1 var(--display)}
+.hero__facts span{font-size:14px;color:var(--muted)}
+.hero__cta{display:flex;gap:12px;flex-wrap:wrap}
+[data-enter]>*{animation:enter 700ms var(--ease-out) both}
+[data-enter]>*:nth-child(2){animation-delay:120ms}
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+
+/* app frame */
+.app{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 0 #fff inset,0 30px 60px -30px rgba(22,24,29,.28),0 8px 18px -10px rgba(22,24,29,.12);overflow:hidden}
+.app__bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--paper-2)}
+.app__dots{display:flex;gap:6px}.app__dots i{width:10px;height:10px;border-radius:50%;background:#cfc8b8}
+.app__title{font:600 13px var(--mono);color:var(--ink-2)}
+.app__live{margin-left:auto;display:flex;align-items:center;gap:6px;font:600 12px var(--mono);color:var(--ok)}
+.app__live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:blink 2.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.app__body{padding:18px}
+.flow{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.step{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:12px;border-radius:10px;position:relative;transition:background-color 300ms ease}
+.step+.step::before{content:"";position:absolute;left:31px;top:-12px;height:24px;width:2px;background:var(--line)}
+.step__ic{width:40px;height:40px;border-radius:10px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+.step__ic img{width:22px;height:22px;object-fit:contain}
+.step__t{font-weight:600;font-size:15px;line-height:1.3}
+.step__s{font:13px/1.4 var(--mono);color:var(--muted)}
+.step__st{font:600 12px var(--mono);padding:5px 9px;border-radius:999px;background:var(--paper-2);color:var(--muted);white-space:nowrap}
+.step.is-on{background:var(--teal-soft)}
+.step.is-on .step__st{background:var(--teal);color:#fff}
+.step.is-done .step__st{background:#e3efe7;color:var(--ok)}
+.app__foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line)}
+.app__foot div{padding:14px 18px;display:grid;gap:2px}
+.app__foot div+div{border-left:1px solid var(--line)}
+.app__foot b{font:600 22px/1.1 var(--display)}
+.app__foot span{font-size:12px;color:var(--muted)}
+.pause{border:1px solid var(--line);background:var(--card);border-radius:999px;font:600 12px var(--mono);padding:6px 10px;min-height:32px;cursor:pointer;color:var(--ink-2)}
+
+/* use cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;gap:14px;align-content:start;transition:transform 220ms var(--ease-out),box-shadow 220ms var(--ease-out)}
+@media (hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(22,24,29,.35)}}
+.card h3{font-size:24px}
+.card p{color:var(--ink-2);font-size:16px}
+.card ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px;color:var(--ink-2)}
+.card ul li{display:flex;gap:10px}
+.card ul li::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:2px;background:var(--signal)}
+.diag{aspect-ratio:16/9;background:var(--paper);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.diag svg{width:100%;height:100%}
+.diag .wire{fill:none;stroke:#bfb7a5;stroke-width:1.5}
+.diag .pulse{fill:none;stroke:var(--signal);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:14 400;animation:run 3s linear infinite}
+.diag .pulse.b{animation-delay:-1s}.diag .pulse.c{animation-delay:-2s}
+@keyframes run{from{stroke-dashoffset:0}to{stroke-dashoffset:-414}}
+.diag .node{fill:#fff;stroke:var(--line)}
+.diag .core{fill:var(--ink)}
+.diag text{font:600 9px var(--mono);fill:var(--ink-2)}
+.diag .core-t{fill:#fff}
+.card:hover .pulse{animation-duration:2.2s}
+
+/* process */
+.process{background:var(--ink);color:var(--paper)}
+.process .eyebrow{color:#f19a85}
+.process .lede{color:#c9c6be}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;overflow:hidden}
+.steps::before{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:linear-gradient(90deg,#3a3d45 0 100%)}
+.steps::after{content:"";position:absolute;left:0;top:27px;height:2px;width:22%;background:var(--signal);animation:track 4s var(--ease-io) infinite}
+@keyframes track{0%{transform:translateX(-100%);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(460%);opacity:0}}
+.pstep{position:relative;padding-right:28px}
+.pstep__n{width:56px;height:56px;border-radius:50%;background:var(--ink);border:2px solid #4a4e58;display:grid;place-items:center;font:600 20px var(--display);position:relative;z-index:1;margin-bottom:24px}
+.pstep:first-child .pstep__n{border-color:var(--signal);color:var(--signal)}
+.pstep h3{font-size:26px;margin-bottom:10px}
+.pstep p{color:#c9c6be;font-size:16px}
+.pstep .dur{display:inline-block;margin-top:14px;font:600 12px var(--mono);color:#f19a85;letter-spacing:.04em}
+
+/* ROI */
+.roi{display:grid;grid-template-columns:1.1fr 1fr;gap:24px;align-items:stretch}
+.roi__in,.roi__out{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(22px,3vw,34px)}
+.field{display:grid;gap:10px;padding-block:14px}
+.field+.field{border-top:1px solid var(--line)}
+.field__top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.field label{font-weight:600;font-size:15px}
+.field output{font:600 20px var(--display);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--teal) var(--p,50%),var(--line) var(--p,50%))}
+input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:6px;background:var(--teal)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:2px solid var(--teal);box-shadow:0 2px 6px rgba(0,0,0,.15);transition:transform 150ms var(--ease-out)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--teal)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+.roi__out{background:var(--teal);color:#fff;border-color:var(--teal);display:grid;align-content:space-between;gap:26px}
+.big{font:600 clamp(48px,6vw,80px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.roi__out .k{font:600 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#bfe0da}
+.roi__grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid rgba(255,255,255,.2);padding-top:20px}
+.roi__grid b{display:block;font:600 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.roi__note{font-size:14px;color:#cfe5e1}
+.roi__out .btn--primary{background:#fff;color:var(--ink);border-color:#fff;align-self:start;justify-self:start}
+@media (hover:hover){.roi__out .btn--primary:hover{background:var(--signal);color:#fff;border-color:var(--signal)}}
+
+/* pricing */
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;display:flex;flex-direction:column;gap:18px;transition:transform 220ms var(--ease-out),box-shadow 220ms var(--ease-out)}
+@media (hover:hover){.tier:hover{transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(22,24,29,.35)}}
+.tier--main{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tier__name{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tier__name h3{font-size:24px}
+.tag{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--signal);color:#fff;padding:5px 8px;border-radius:6px}
+.price{font:600 46px/1 var(--display);letter-spacing:-.02em}
+.price small{font:500 15px var(--text);color:var(--muted);letter-spacing:0}
+.tier--main .price small,.tier--main p,.tier--main li{color:#c9c6be}
+.tier p{color:var(--ink-2);font-size:15px}
+.tier ul{list-style:none;margin:0;padding:18px 0 0;border-top:1px solid var(--line);display:grid;gap:10px;font-size:15px;flex:1}
+.tier--main ul{border-color:#3a3d45}
+.tier li{display:flex;gap:10px}
+.tier li svg{flex:none;margin-top:4px}
+.tier .btn{width:100%}
+.tier .price{font:600 46px/1 var(--display);color:var(--ink)}
+.tier--main .price{color:var(--paper)}
+.tier--main p:not(.price){color:#c9c6be}
+.tier--main .btn--primary{background:var(--signal);border-color:var(--signal)}
+@media (hover:hover){.tier--main .btn--primary:hover{background:#fff;color:var(--ink);border-color:#fff}}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;height:96px;display:grid;place-items:center;gap:6px;padding:14px;transition:transform 220ms var(--ease-out)}
+@media (hover:hover){.tool:hover{transform:translateY(-2px)}}
+.tool img{height:34px;width:auto;max-width:96px;object-fit:contain}
+.tool span{font-size:12px;color:var(--muted)}
+.tools-sec .sec-head{margin-bottom:36px}
+.tools-sec .quote{margin-top:44px;display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;max-width:860px}
+.quote b{font:600 64px/0.8 var(--display);color:var(--signal)}
+.quote p{font-size:clamp(19px,1.8vw,24px);line-height:1.45}
+
+/* contact */
+.close{background:var(--paper-2)}
+.close__grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:start}
+.close h2{font-size:clamp(40px,5.4vw,72px);margin:16px 0 20px}
+form{display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(22px,3vw,32px)}
+.f{display:grid;gap:6px}
+.f label{font-weight:600;font-size:14px}
+.f input,.f textarea,.f select{font:16px var(--text);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:48px;width:100%}
+.f textarea{min-height:110px;resize:vertical}
+.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
+.f .err{color:var(--signal-ink);font-size:13px;min-height:0}
+.f.bad input,.f.bad textarea{border-color:var(--signal)}
+.status{font-size:14px;color:var(--ok);min-height:20px}
+.contact-list{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:12px;font-size:16px}
+.contact-list span{color:var(--muted);display:inline-block;width:110px}
+
+footer{background:var(--ink);color:#b9b6ae;padding-block:40px;font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer .brand{color:var(--paper)}
+
+/* responsive */
+@media (max-width:1023px){
+  .hero__grid,.roi,.close__grid{grid-template-columns:1fr}
+  .cards,.tiers{grid-template-columns:1fr 1fr}
+  .cards .card:last-child,.tiers .tier:last-child{grid-column:1/-1}
+  .tools{grid-template-columns:repeat(4,1fr)}
+  .steps{grid-template-columns:1fr 1fr;row-gap:40px}
+  .steps::before,.steps::after{display:none}
+}
+@media (max-width:760px){
+  body{font-size:16px}
+  .nav__links{display:none}
+  .menu-btn{display:inline-flex;align-items:center}
+  .nav.open{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav.open .nav__links{display:flex;position:fixed;inset:68px 0 0 0;flex-direction:column;align-items:stretch;gap:0;background:var(--paper);padding:12px var(--gutter);font-size:22px}
+  .nav.open .nav__links li a:not(.btn){display:block;padding:18px 0;border-bottom:1px solid var(--line)}
+  .nav.open .nav__links .btn{margin-top:24px;width:100%;min-height:52px;font-size:17px}
+  main>section{min-height:auto}
+  .cards,.tiers,.steps{grid-template-columns:1fr}
+  .tools{grid-template-columns:repeat(3,1fr)}
+  .hero__cta .btn{width:100%}
+  .app__foot b{font-size:18px}
+  .step{grid-template-columns:36px 1fr;}
+  .step__st{grid-column:2;justify-self:start}
+  .step+.step::before{left:29px}
+  .roi__grid{grid-template-columns:1fr}
+  .quote{grid-template-columns:1fr!important;gap:8px!important}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+.sample-note{margin:0;min-height:34px;display:flex;align-items:center;justify-content:center;padding:6px 16px;background:#16181d;color:#f3f0e8;font-size:13px;line-height:1.4;text-align:center}
+</style>
+</head>
+<body>
+<!-- Demo concept: Penmoor (fictional). Kind: service selling software builds. Palette: warm paper + ink + signal vermilion + deep teal — a B2B ops buyer reads paper and ink as "accounts and invoices", the vermilion marks the one action. Type: Bahnschrift display, Segoe UI Variable text, Cascadia mono. Prices are assumed for the demo. -->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="Penmoor home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#16181d"/><path d="M9 23V9h7a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="#e5482d" stroke-width="3"/></svg>
+      Penmoor
+    </a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks">Menu</button>
+    <ul class="nav__links" id="navLinks">
+      <li><a class="link" href="#work">What we automate</a></li>
+      <li><a class="link" href="#process">How a build runs</a></li>
+      <li><a class="link" href="#roi">Savings</a></li>
+      <li><a class="link" href="#pricing">Pricing</a></li>
+      <li><a class="btn btn--primary" href="#contact">Book an audit</a></li>
+    </ul>
+  </div>
+</header>
+<p class="sample-note">Sample site by Paulo Gascon. Not a real business.</p>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero__grid" data-enter>
+        <div>
+          <p class="eyebrow">Workflow automation studio</p>
+          <h1>Automation for operations teams that run on <em>inboxes and spreadsheets.</em></h1>
+          <p class="lede">We map one repetitive process, build it on the tools you already pay for, and run it with you. Fixed price, written scope, and a person who answers when a step fails.</p>
+          <ul class="hero__facts">
+            <li><b data-assumed>14 days</b><span>typical time to go live</span></li>
+            <li><b data-assumed>$2,400</b><span>fixed price, first workflow</span></li>
+            <li><b>10–200</b><span>people on the teams we build for</span></li>
+          </ul>
+          <div class="hero__cta">
+            <a class="btn btn--primary" href="#contact">Book a workflow audit <span class="arr" aria-hidden="true">→</span></a>
+            <a class="btn btn--ghost" href="#pricing">See pricing</a>
+          </div>
+        </div>
+        <div class="app" aria-label="Example run of an invoice intake workflow">
+          <div class="app__bar">
+            <div class="app__dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="app__title">invoice-intake · run #4,812</span>
+            <span class="app__live">Running</span>
+            <button class="pause" id="pauseFlow" aria-pressed="false">Pause</button>
+          </div>
+          <div class="app__body">
+            <ol class="flow" id="flow">
+              <li class="step"><span class="step__ic"><img src="icons/gmail.svg" alt="Gmail" width="22" height="18"></span><span><span class="step__t">Invoice arrives in billing@</span><br><span class="step__s">PDF · Northgate Supplies · 2 pages</span></span><span class="step__st">waiting</span></li>
+              <li class="step"><span class="step__ic"><img src="icons/openai.svg" alt="OpenAI" width="22" height="22"></span><span><span class="step__t">Read vendor, total and due date</span><br><span class="step__s">$3,180.00 · due 14 Jan · PO 2291</span></span><span class="step__st">waiting</span></li>
+              <li class="step"><span class="step__ic"><img src="icons/quickbooks.svg" alt="QuickBooks" width="22" height="22"></span><span><span class="step__t">Draft bill in QuickBooks</span><br><span class="step__s">matched to PO 2291 · 3 lines</span></span><span class="step__st">waiting</span></li>
+              <li class="step"><span class="step__ic"><img src="icons/slack.svg" alt="Slack" width="22" height="22"></span><span><span class="step__t">Ask Marisol to approve in #finance</span><br><span class="step__s">over $2,500 needs a person</span></span><span class="step__st">waiting</span></li>
+            </ol>
+          </div>
+          <div class="app__foot">
+            <div><b>41 s</b><span>average run</span></div>
+            <div><b>312</b><span>runs this month</span></div>
+            <div><b>3</b><span>sent to a person</span></div>
+          </div>
+        </div>
+    </div>
+  </section>
+
+  <section id="work">
+    <div class="wrap">
+      <div class="sec-head">
+        
+        <h2>Three workflows we build most often</h2>
+        <p class="lede">Each one starts as a task someone on your team does by hand every day. We keep a person on the decisions that need one.</p>
+      </div>
+      <div class="cards">
+        <article class="card">
+          <div class="diag" aria-hidden="true">
+            <svg viewBox="0 0 320 180">
+              <path class="wire" id="w1" d="M40 90 H140"/>
+              <path class="wire" d="M180 90 C220 90 220 40 270 40"/><path class="wire" d="M180 90 H270"/><path class="wire" d="M180 90 C220 90 220 140 270 140"/>
+              <path class="pulse" d="M40 90 H140"/>
+              <path class="pulse b" d="M180 90 C220 90 220 40 270 40"/><path class="pulse c" d="M180 90 C220 90 220 140 270 140"/>
+              <rect class="node" x="14" y="70" width="40" height="40" rx="9"/><image href="icons/gmail.svg" x="23" y="80" width="22" height="20"/>
+              <rect class="core" x="130" y="66" width="60" height="48" rx="10"/><text class="core-t" x="160" y="94" text-anchor="middle">READ</text>
+              <rect class="node" x="256" y="22" width="40" height="36" rx="9"/><image href="icons/quickbooks.svg" x="265" y="29" width="22" height="22"/>
+              <rect class="node" x="256" y="72" width="40" height="36" rx="9"/><image href="icons/google-sheets.svg" x="268" y="79" width="16" height="22"/>
+              <rect class="node" x="256" y="122" width="40" height="36" rx="9"/><image href="icons/slack.svg" x="265" y="129" width="22" height="22"/>
+            </svg>
+          </div>
+          <h3>Invoice intake</h3>
+          <p>Bills that land in a shared inbox get read, matched to a purchase order and drafted in your books.</p>
+          <ul><li>Large or unmatched bills go to a named approver</li><li>Every run logged to a sheet your accountant can read</li></ul>
+        </article>
+        <article class="card">
+          <div class="diag" aria-hidden="true">
+            <svg viewBox="0 0 320 180">
+              <path class="wire" d="M60 90 H130"/><path class="wire" d="M190 90 H260"/>
+              <path class="pulse" d="M60 90 H130"/><path class="pulse b" d="M190 90 H260"/>
+              <circle class="node" cx="40" cy="90" r="22"/><image href="icons/shopify.svg" x="29" y="78" width="22" height="24"/>
+              <rect class="core" x="130" y="66" width="60" height="48" rx="10"/><text class="core-t" x="160" y="94" text-anchor="middle">SCORE</text>
+              <circle class="node" cx="280" cy="90" r="22"/><image href="icons/hubspot.svg" x="262" y="84" width="36" height="12"/>
+              <text x="160" y="140" text-anchor="middle">fit · size · urgency</text>
+            </svg>
+          </div>
+          <h3>Lead routing</h3>
+          <p>New enquiries get scored on fit and handed to the right rep in your CRM within a minute, with the reason written down.</p>
+          <ul><li>Round-robin by territory or deal size</li><li>Weekly sheet of every lead and where it went</li></ul>
+        </article>
+        <article class="card">
+          <div class="diag" aria-hidden="true">
+            <svg viewBox="0 0 320 180">
+              <circle class="wire" cx="160" cy="90" r="62"/>
+              <path class="pulse" d="M160 28 A62 62 0 0 1 222 90"/>
+              <rect class="core" x="128" y="70" width="64" height="40" rx="10"/><text class="core-t" x="160" y="94" text-anchor="middle">ONBOARD</text>
+              <circle class="node" cx="160" cy="28" r="18"/><image href="icons/google-calendar.svg" x="150" y="18" width="20" height="20"/>
+              <circle class="node" cx="222" cy="90" r="18"/><image href="icons/notion.svg" x="212" y="80" width="20" height="20"/>
+              <circle class="node" cx="160" cy="152" r="18"/><image href="icons/airtable.svg" x="150" y="143" width="20" height="18"/>
+              <circle class="node" cx="98" cy="90" r="18"/><image href="icons/slack.svg" x="88" y="80" width="20" height="20"/>
+            </svg>
+          </div>
+          <h3>Client onboarding</h3>
+          <p>A signed deal creates the workspace, the kickoff invite, the task list and the welcome note in one pass.</p>
+          <ul><li>No step skipped when the account manager is out</li><li>Templates you can edit without us</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="process" id="process">
+    <div class="wrap">
+      <div class="sec-head">
+        
+        <h2>From the first call to handover in two weeks</h2>
+        <p class="lede">You see the workflow on paper before we write a line of it, and you own every account it runs on.</p>
+      </div>
+      <div class="steps">
+        <div class="pstep"><div class="pstep__n">1</div><h3>Audit</h3><p>A 45-minute call where we watch the task done by hand and count the minutes.</p><span class="dur">DAY 1</span></div>
+        <div class="pstep"><div class="pstep__n">2</div><h3>Map</h3><p>A one-page diagram of every step, every tool and every point where a person decides.</p><span class="dur">DAYS 2–3</span></div>
+        <div class="pstep"><div class="pstep__n">3</div><h3>Build</h3><p>Built in your accounts, tested on last month's real data, with a failure alert to Slack.</p><span class="dur">DAYS 4–12</span></div>
+        <div class="pstep"><div class="pstep__n">4</div><h3>Run</h3><p>Two weeks side by side with the manual process, then a handover video and a runbook.</p><span class="dur">DAYS 13–14</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roi">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow">Savings calculator</p>
+        <h2>Hours your team gets back each month</h2>
+        <p class="lede">Move the sliders to match one task. The estimate uses 4.3 working weeks a month.</p>
+      </div>
+      <div class="roi">
+        <div class="roi__in">
+          <div class="field">
+            <div class="field__top"><label for="people">People who do this task</label><output id="o-people" for="people">4</output></div>
+            <input type="range" id="people" min="1" max="40" value="4">
+          </div>
+          <div class="field">
+            <div class="field__top"><label for="hours">Hours each spends on it per week</label><output id="o-hours" for="hours">6</output></div>
+            <input type="range" id="hours" min="1" max="30" value="6">
+          </div>
+          <div class="field">
+            <div class="field__top"><label for="rate">Loaded hourly cost (USD)</label><output id="o-rate" for="rate">$32</output></div>
+            <input type="range" id="rate" min="8" max="120" value="32">
+          </div>
+          <div class="field">
+            <div class="field__top"><label for="share">Share of the task we can automate</label><output id="o-share" for="share">70%</output></div>
+            <input type="range" id="share" min="20" max="90" step="5" value="70">
+          </div>
+        </div>
+        <div class="roi__out" aria-live="polite">
+          <div>
+            <p class="k">Hours back per month</p>
+            <p class="big" id="r-hours">72</p>
+          </div>
+          <div class="roi__grid">
+            <div><p class="k">Saved per year</p><b id="r-year">$27,600</b></div>
+            <div><p class="k">Pays back the build in</p><b id="r-payback">1.0 months</b></div>
+          </div>
+          <p class="roi__note" id="r-note">At this size, the Single workflow plan fits.</p>
+          <a class="btn btn--primary" href="#contact">Check these numbers on a call</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="sec-head">
+        
+        <h2>Fixed prices for builds, a flat fee for running them</h2>
+        <p class="lede">Tool subscriptions stay on your own card. Prices in USD, before tax.</p>
+      </div>
+      <div class="tiers">
+        <article class="tier">
+          <div class="tier__name"><h3>Single workflow</h3></div>
+          <p class="price" data-assumed>$2,400 <small>one-off</small></p>
+          <p>One process, built and handed over. Good for a first test.</p>
+          <ul>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#0f5c5a" stroke-width="2"/></svg>Audit, map and build</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#0f5c5a" stroke-width="2"/></svg>Up to 4 connected tools</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#0f5c5a" stroke-width="2"/></svg>30 days of fixes after launch</li>
+          </ul>
+          <a class="btn btn--ghost" href="#contact">Start with one workflow</a>
+        </article>
+        <article class="tier tier--main">
+          <div class="tier__name"><h3>Operations retainer</h3><span class="tag">Most teams</span></div>
+          <p class="price" data-assumed>$1,900 <small>per month</small></p>
+          <p>We build one new workflow a month and keep every one of them running.</p>
+          <ul>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#e5482d" stroke-width="2"/></svg>One new build each month</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#e5482d" stroke-width="2"/></svg>Failure alerts answered within 4 business hours</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#e5482d" stroke-width="2"/></svg>Monthly report of runs and hours saved</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#e5482d" stroke-width="2"/></svg>Cancel with 30 days' notice</li>
+          </ul>
+          <a class="btn btn--primary" href="#contact">Book a retainer call</a>
+        </article>
+        <article class="tier">
+          <div class="tier__name"><h3>Systems build</h3></div>
+          <p class="price" data-assumed>from $9,000 <small>scoped</small></p>
+          <p>Several workflows that share data, for a department moving off spreadsheets.</p>
+          <ul>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#0f5c5a" stroke-width="2"/></svg>Data model in Airtable or Postgres</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#0f5c5a" stroke-width="2"/></svg>Staff training, recorded</li>
+            <li><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5 5.5 11 12 3" fill="none" stroke="#0f5c5a" stroke-width="2"/></svg>Written scope before any invoice</li>
+          </ul>
+          <a class="btn btn--ghost" href="#contact">Ask for a scope</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="tools-sec" id="tools">
+    <div class="wrap">
+      <div class="sec-head">
+        
+        <h2>Built on the software you already pay for</h2>
+        <p class="lede">We connect what your team logs into every day. Nothing new to learn, and nothing locked to us.</p>
+      </div>
+      <div class="tools">
+        <div class="tool"><img src="icons/gmail.svg" alt="Gmail" width="40" height="32"></div>
+        <div class="tool"><img src="icons/slack.svg" alt="Slack" width="40" height="40"></div>
+        <div class="tool"><img src="icons/hubspot.svg" alt="HubSpot" width="96" height="28"></div>
+        <div class="tool"><img src="icons/google-sheets.svg" alt="Google Sheets" width="30" height="40"></div>
+        <div class="tool"><img src="icons/notion.svg" alt="Notion" width="38" height="40"></div>
+        <div class="tool"><img src="icons/n8n.svg" alt="n8n" width="70" height="36"></div>
+        <div class="tool"><img src="icons/airtable.svg" alt="Airtable" width="40" height="34"></div>
+        <div class="tool"><img src="icons/quickbooks.svg" alt="QuickBooks" width="40" height="40"></div>
+        <div class="tool"><img src="icons/shopify.svg" alt="Shopify" width="35" height="40"></div>
+        <div class="tool"><img src="icons/google-calendar.svg" alt="Google Calendar" width="37" height="40"></div>
+        <div class="tool"><img src="icons/openai.svg" alt="OpenAI" width="39" height="40"></div>
+        <div class="tool"><span>+ your API</span></div>
+      </div>
+      <div class="quote">
+        <b aria-hidden="true">“</b>
+        <p>Our rule: if a step needs judgement, a person still makes the call. The workflow brings them everything they need to make it in one message.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="contact">
+    <div class="wrap close__grid">
+      <div>
+        
+        <h2>Send us the task that eats your week</h2>
+        <p class="lede">Tell us what it is and roughly how long it takes. We reply with whether we would automate it, and what it would cost.</p>
+        <ul class="contact-list">
+          <li><span>Email</span><a class="link" href="mailto:hello@penmoor.example">hello@penmoor.example</a></li>
+          <li><span>Hours</span>Mon–Fri, 9:00–18:00 PHT</li>
+          <li><span>Based in</span>Bacolod, Negros Occidental · working remote</li>
+        </ul>
+      </div>
+      <form id="auditForm" novalidate>
+        <div class="f"><label for="name">Your name</label><input id="name" name="name" autocomplete="name" required><span class="err" id="name-err"></span></div>
+        <div class="f"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required><span class="err" id="email-err"></span></div>
+        <div class="f"><label for="size">Team size</label>
+          <select id="size" name="size"><option>Under 10 people</option><option selected>10–50 people</option><option>50–200 people</option><option>Over 200 people</option></select></div>
+        <div class="f"><label for="task">The task, in a sentence or two</label><textarea id="task" name="task" required></textarea><span class="err" id="task-err"></span></div>
+        <button class="btn btn--primary" type="submit">Request my audit <span class="arr" aria-hidden="true">→</span></button>
+        <p class="status" id="formStatus" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#f3f0e8"/><path d="M9 23V9h7a4.5 4.5 0 0 1 0 9H9" fill="none" stroke="#e5482d" stroke-width="3"/></svg>Penmoor</a>
+    <p>Portfolio demo by Paulo Gascon. Penmoor is a fictional studio. Product names and logos are trademarks of their owners.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const nav = document.getElementById('nav');
+  const btn = document.getElementById('menuBtn');
+  const onScroll = () => nav.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+  btn.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open); btn.textContent = open ? 'Close' : 'Menu';
+    document.body.style.overflow = open ? 'hidden' : '';
+  });
+  document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', () => {
+    if (nav.classList.contains('open')) btn.click();
+  }));
+
+  // live run in the hero frame
+  const steps = [...document.querySelectorAll('#flow .step')];
+  const pauseBtn = document.getElementById('pauseFlow');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i = 0, timer = null;
+  const label = (el, t) => el.querySelector('.step__st').textContent = t;
+  function tick(){
+    steps.forEach((s, n) => {
+      s.classList.toggle('is-done', n < i);
+      s.classList.toggle('is-on', n === i);
+      label(s, n < i ? 'done' : n === i ? (n === steps.length - 1 ? 'needs approval' : 'running') : 'waiting');
+    });
+    i = (i + 1) % (steps.length + 1);
+  }
+  function play(){ timer = setInterval(tick, 1300); pauseBtn.textContent = 'Pause'; pauseBtn.setAttribute('aria-pressed','false'); }
+  function stop(){ clearInterval(timer); timer = null; pauseBtn.textContent = 'Play'; pauseBtn.setAttribute('aria-pressed','true'); }
+  tick();
+  if (reduce) { i = steps.length; tick(); stop(); } else play();
+  pauseBtn.addEventListener('click', () => timer ? stop() : play());
+
+  // ROI calculator
+  const $ = id => document.getElementById(id);
+  const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
+  const inputs = ['people','hours','rate','share'].map($);
+  function calc(){
+    const p = +$('people').value, h = +$('hours').value, r = +$('rate').value, s = +$('share').value / 100;
+    inputs.forEach(el => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100) + '%'));
+    $('o-people').textContent = p; $('o-hours').textContent = h; $('o-rate').textContent = '$' + r; $('o-share').textContent = Math.round(s*100) + '%';
+    const monthHours = p * h * 4.3 * s;
+    const monthValue = monthHours * r;
+    $('r-hours').textContent = Math.round(monthHours).toLocaleString('en-US');
+    $('r-year').textContent = fmt(monthValue * 12);
+    const payback = monthValue > 0 ? 2400 / monthValue : 0;
+    $('r-payback').textContent = payback < 0.5 ? 'under 2 weeks' : payback.toFixed(1) + (payback >= 1.05 ? ' months' : ' month');
+    $('r-note').textContent = monthHours > 160
+      ? 'At this size, the Operations retainer usually fits: several linked workflows pay back fastest.'
+      : monthHours < 15
+        ? 'Under 15 hours a month, automation may not be worth it yet. We will tell you so on the call.'
+        : 'At this size, the Single workflow plan fits.';
+  }
+  inputs.forEach(el => el.addEventListener('input', calc)); calc();
+
+  // form (demo: validates, sends nothing)
+  const form = $('auditForm');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    let ok = true;
+    const check = (id, test, msg) => {
+      const el = $(id), wrap = el.closest('.f'), err = $(id + '-err');
+      const good = test(el.value.trim());
+      wrap.classList.toggle('bad', !good); err.textContent = good ? '' : msg;
+      el.setAttribute('aria-invalid', !good); if (!good && ok) { el.focus(); ok = false; }
+    };
+    check('name', v => v.length > 1, 'Add your name so we know who to reply to.');
+    check('email', v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Use an email like name@company.com.');
+    check('task', v => v.length > 9, 'A sentence is enough: what the task is and who does it.');
+    $('formStatus').textContent = ok ? 'This is a portfolio demo, so nothing was sent. On a live site this would reach the team.' : '';
+  });
+})();
+</script>
+</body>
+</html>

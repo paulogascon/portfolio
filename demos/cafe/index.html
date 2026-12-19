@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en" data-type="place">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casa Tablea · Coffee bar and bistro on Lacson Street, Bacolod (sample site)</title>
+<meta name="description" content="Specialty coffee roasted in-house, tablea chocolate and a small bistro kitchen on Lacson Street, Bacolod. See the menu and reserve a table.">
+<meta name="page-type" content="place">
+<meta name="site-kind" content="other">
+<meta name="page-kind" content="place">
+<meta name="theme-color" content="#f4ede2">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paulogascon.github.io/portfolio/demos/cafe/">
+<meta property="og:title" content="Sample café site by Paulo Gascon">
+<meta property="og:description" content="Casa Tablea is a made-up café. Try the menu filters and the table booking.">
+<meta property="og:image" content="https://paulogascon.github.io/portfolio/demos/previews/cafe.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232a1d16'/%3E%3Ctext x='16' y='23' font-family='Georgia' font-size='20' fill='%23f4ede2' text-anchor='middle'%3ET%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --cream:#f4ede2; --cream-2:#ebe1d1; --paper:#fbf7f0; --bean:#2a1d16; --bean-2:#4a382d; --muted:#7a6a5d;
+  --line:#dccfbc; --clay:#a8462a; --clay-2:#8b3820; --olive:#5f6b4a;
+  --serif:"Sitka Banner","Sitka Display","Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --body:"Sitka Text","Iowan Old Style",Georgia,"Times New Roman",serif;
+  --ui:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --wrap:1240px; --gutter:clamp(20px,4vw,56px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--bean);font:400 17px/1.65 var(--body);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{width:min(var(--wrap),100% - 2*var(--gutter));margin-inline:auto}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--bean);color:var(--cream);padding:10px 14px;font-family:var(--ui)}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+.small-caps{font:600 12px/1 var(--ui);letter-spacing:.16em;text-transform:uppercase;color:var(--clay)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;background:var(--bean);color:var(--cream);border:1px solid var(--bean);font:600 15px/1 var(--ui);letter-spacing:.02em;text-decoration:none;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 200ms ease,color 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn--line{background:transparent;color:var(--bean)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{background:var(--clay);border-color:var(--clay);color:#fff}
+}
+.link{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size 260ms var(--ease-out);padding-bottom:1px}
+@media (hover:hover){.link:hover{background-size:100% 1px}}
+
+/* frames: square corners, photo zoom on hover */
+.ph{display:block;overflow:hidden;background:var(--cream-2)}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform 600ms var(--ease-out)}
+@media (hover:hover){.ph:hover img{transform:scale(1.03)}}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;background:var(--cream);border-bottom:1px solid var(--line)}
+.nav__in{display:flex;justify-content:space-between;align-items:center;height:70px}
+.logo{font:400 28px/1 var(--serif);text-decoration:none;letter-spacing:-.01em}
+.logo i{font-style:italic;color:var(--clay)}
+.nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font:500 15px var(--ui);align-items:center}
+.nav ul a:not(.btn){text-decoration:none}
+.nav .btn{min-height:42px;padding:0 18px}
+.menu-btn{display:none;min-height:44px;padding:0 16px;font:600 15px var(--ui);background:transparent;border:1px solid var(--bean);color:var(--bean);cursor:pointer}
+
+main>section{padding-block:clamp(64px,8vw,112px)}
+
+/* hero */
+.hero{padding-block:clamp(28px,4vw,48px) clamp(40px,5vw,64px)!important;min-height:calc(100svh - 104px);display:flex;align-items:center}
+.hero__grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,4vw,64px);align-items:stretch}
+.hero__text{display:flex;flex-direction:column;justify-content:flex-end;gap:26px;padding-bottom:8px}
+.hero h1{font-size:clamp(44px,6vw,88px)}
+.hero h1 i{color:var(--clay)}
+.hero .lede{font-size:clamp(18px,1.5vw,20px);color:var(--bean-2);max-width:40ch}
+.hero__meta{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font:15px/1.5 var(--ui);border-top:1px solid var(--line);padding-top:20px}
+.hero__meta dt{color:var(--muted)}
+.hero__meta dd{margin:0}
+.hero__cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .ph{min-height:min(78svh,720px);height:100%}
+[data-enter]>*{animation:rise 800ms var(--ease-out) both}
+[data-enter]>*:nth-child(2){animation-delay:140ms}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+
+/* visit */
+.visit{background:var(--bean);color:var(--cream)}
+.visit__grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,72px);align-items:center}
+.visit h2{font-size:clamp(40px,5vw,68px);margin:14px 0 30px}
+.visit .small-caps{color:#e09a7c}
+.hours{width:100%;border-collapse:collapse;font:16px var(--ui)}
+.hours th,.hours td{padding:12px 0;border-bottom:1px solid #4a382d;text-align:left;font-weight:400}
+.hours td{text-align:right;font-variant-numeric:tabular-nums}
+.hours th{color:#cdbfae}
+.visit address{font:normal 17px/1.6 var(--ui);margin:26px 0 28px;color:#e9dfd0}
+.visit .btn{background:var(--cream);color:var(--bean);border-color:var(--cream)}
+.visit .btn--line{background:transparent;color:var(--cream);border-color:#8f7b6b}
+.visit .ph{aspect-ratio:4/5}
+.visit .cta{display:flex;gap:12px;flex-wrap:wrap}
+
+/* menu */
+.menu__grid{display:grid;grid-template-columns:7fr 4fr;gap:clamp(32px,5vw,72px);align-items:start}
+.sec-title{font-size:clamp(40px,5vw,68px);margin:12px 0 18px}
+.sec-lede{color:var(--bean-2);max-width:52ch;font-size:18px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:34px 0 10px}
+.chip{min-height:44px;padding:0 18px;font:500 15px var(--ui);background:transparent;border:1px solid var(--line);color:var(--bean);cursor:pointer;transition:background-color 180ms ease,color 180ms ease,border-color 180ms ease,transform 160ms var(--ease-out)}
+.chip:active{transform:scale(.97)}
+.chip[aria-pressed="true"]{background:var(--bean);color:var(--cream);border-color:var(--bean)}
+@media (hover:hover){.chip:not([aria-pressed="true"]):hover{border-color:var(--bean)}}
+.items{list-style:none;margin:0;padding:0;min-height:420px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 24px;padding:18px 0;border-bottom:1px solid var(--line);animation:itemIn 320ms var(--ease-out) both}
+@keyframes itemIn{from{opacity:0;transform:translateY(6px)}}
+.item h3{font-size:24px;line-height:1.2}
+.item p{grid-column:1;color:var(--muted);font-size:16px}
+.item .pr{grid-row:1;grid-column:2;font:500 17px var(--ui);font-variant-numeric:tabular-nums;align-self:baseline}
+.item .tagv{font:600 11px var(--ui);letter-spacing:.1em;text-transform:uppercase;color:var(--olive);margin-left:10px;vertical-align:middle}
+.menu .ph{aspect-ratio:2/3;position:sticky;top:96px}
+@media (min-width:1024px){.items{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-content:start;min-height:0}}
+.menu-note{font:14px var(--ui);color:var(--muted);margin-top:18px}
+
+/* bar & roastery */
+.craft{background:var(--paper)}
+.craft__head{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:end;margin-bottom:clamp(32px,4vw,52px)}
+.mosaic{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:clamp(150px,16vw,230px);gap:12px}
+.m1{grid-column:1/8;grid-row:span 2}
+.m2{grid-column:8/13}
+.m3{grid-column:8/11}
+.m4{grid-column:11/13}
+.brew{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;border-top:1px solid var(--line);padding-top:28px}
+.brew h3{font-size:24px;margin-bottom:6px}
+.brew p{color:var(--bean-2);font-size:16px}
+
+.roast__grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:clamp(32px,4vw,52px)}
+.roast__grid .ph{aspect-ratio:3/4}
+.roast__head{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,64px);align-items:end}
+.roast-days{display:flex;gap:28px;font:15px var(--ui);margin-top:22px;flex-wrap:wrap}
+.roast-days b{display:block;font:400 34px/1.1 var(--serif)}
+
+/* reserve */
+.reserve{background:var(--cream-2)}
+.reserve__grid{display:grid;grid-template-columns:7fr 5fr;gap:clamp(28px,4vw,56px);align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);padding:clamp(20px,3vw,32px)}
+.step-h{font:600 13px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+.group{border:0;padding:0;margin:0 0 26px;min-width:0}
+.dates{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.date{display:grid;gap:2px;justify-items:center;padding:10px 0;min-height:64px;border:1px solid var(--line);background:#fff;cursor:pointer;font:500 13px var(--ui);color:var(--bean);transition:background-color 160ms ease,border-color 160ms ease,transform 160ms var(--ease-out)}
+.date b{font:400 24px/1 var(--serif)}
+.date:active,.slot:active{transform:scale(.97)}
+.date[aria-pressed="true"],.slot[aria-pressed="true"]{background:var(--bean);color:var(--cream);border-color:var(--bean)}
+.date[disabled]{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+.party{display:flex;align-items:center;gap:0;border:1px solid var(--line);background:#fff;width:max-content}
+.party button{width:48px;height:48px;border:0;background:transparent;font:500 22px var(--ui);cursor:pointer;color:var(--bean)}
+.party button:disabled{opacity:.3;cursor:not-allowed}
+.party output{min-width:110px;text-align:center;font:500 16px var(--ui)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.slot{min-height:44px;border:1px solid var(--line);background:#fff;font:500 15px var(--ui);cursor:pointer;color:var(--bean);font-variant-numeric:tabular-nums;transition:background-color 160ms ease,transform 160ms var(--ease-out)}
+.slot[disabled]{color:#b9ab9a;text-decoration:line-through;cursor:not-allowed;background:transparent}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{position:relative}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid var(--line);background:#fff;font:500 15px var(--ui);cursor:pointer}
+.seg input:checked+span{background:var(--bean);color:var(--cream);border-color:var(--bean)}
+.seg input:focus-visible+span{outline:2px solid var(--clay);outline-offset:2px}
+.f{display:grid;gap:6px;margin-bottom:14px}
+.f label{font:600 14px var(--ui)}
+.f input{font:16px var(--ui);min-height:48px;padding:0 14px;border:1px solid var(--line);background:#fff;color:var(--bean)}
+.f input:focus{outline:2px solid var(--clay);outline-offset:0}
+.err{font:13px var(--ui);color:var(--clay-2)}
+.summary{position:sticky;top:96px}
+.summary h3{font-size:34px;margin-bottom:18px}
+.sum{list-style:none;margin:0 0 22px;padding:0;font:16px var(--ui)}
+.sum li{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.sum li span:first-child{color:var(--muted)}
+.sum li span:last-child{text-align:right}
+.summary .btn{width:100%}
+.done{font:15px/1.5 var(--ui);color:var(--olive);margin-top:14px;min-height:22px}
+
+/* close */
+.close{background:var(--bean);color:var(--cream);padding-block:clamp(72px,9vw,128px) 40px!important}
+.close .huge{font:400 clamp(64px,15vw,230px)/.85 var(--serif);letter-spacing:-.03em}
+.close .huge i{color:#e09a7c}
+.close__row{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-top:40px;padding-top:26px;border-top:1px solid #4a382d;font:15px/1.6 var(--ui);color:#cdbfae}
+.credits{font:12px/1.6 var(--ui);color:#9c8a7b;margin-top:28px}
+.credits a{color:inherit}
+
+/* phone action bar */
+.bar{display:none}
+
+@media (max-width:1023px){
+  .hero__grid,.visit__grid,.menu__grid,.reserve__grid,.craft__head,.roast__head{grid-template-columns:1fr}
+  .hero .ph{min-height:56svh}
+  .menu .ph{position:static;aspect-ratio:16/10}
+  .summary{position:static}
+  .brew{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  body{font-size:16px;padding-bottom:72px}
+  .nav ul{display:none}
+  .menu-btn{display:inline-flex;align-items:center}
+  .nav.open ul{display:flex;position:fixed;inset:70px 0 0 0;flex-direction:column;align-items:stretch;gap:0;background:var(--cream);padding:8px var(--gutter);font:400 30px var(--serif)}
+  .nav.open ul a:not(.btn){display:block;padding:16px 0;border-bottom:1px solid var(--line)}
+  .nav.open ul .btn{margin-top:22px;font:600 17px var(--ui);min-height:52px}
+  .hero{min-height:auto}
+  .hero__grid{display:flex;flex-direction:column-reverse}
+  .hero .ph{min-height:0;aspect-ratio:4/5}
+  .hero__cta .btn{flex:1}
+  .mosaic{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+  .m1{grid-column:1/-1;grid-row:span 2}.m2{grid-column:1/-1}.m3{grid-column:1}.m4{grid-column:2}
+  .roast__grid{grid-template-columns:1fr 1fr}
+  .roast__grid .ph:first-child{grid-column:1/-1;aspect-ratio:16/10}
+  .dates{grid-template-columns:repeat(4,1fr)}
+  .bar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bean);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px}
+  .bar a{min-height:48px;display:flex;align-items:center;justify-content:center;font:600 15px var(--ui);text-decoration:none;color:var(--cream);border:1px solid #6b5546}
+  .bar a:first-child{background:var(--clay);border-color:var(--clay)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.sample-note{margin:0;min-height:34px;display:flex;align-items:center;justify-content:center;padding:6px 16px;background:#2a1d16;color:#f4ede2;font-size:13px;line-height:1.4;text-align:center}
+</style>
+</head>
+<body>
+<!-- Demo concept: Casa Tablea (fictional). Kind: place (cafe + bistro). Palette: cream, roasted-bean brown, clay and olive, the colours of tablea, cacao husk and capiz. Type: Sitka/Palatino serif for an editorial menu, Segoe UI for controls. Hours and prices are assumed (data-assumed). Photographs are licensed stand-ins from another cafe: replace with the client's own shoot. -->
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav" id="nav">
+  <div class="wrap nav__in">
+    <a class="logo" href="#top">Casa <i>Tablea</i></a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navList">Menu</button>
+    <ul id="navList">
+      <li><a class="link" href="#menu">Menu</a></li>
+      <li><a class="link" href="#bar">The bar</a></li>
+      <li><a class="link" href="#visit">Hours &amp; address</a></li>
+      <li><a class="btn" href="#reserve">Reserve a table</a></li>
+    </ul>
+  </div>
+</header>
+<p class="sample-note">Sample site by Paulo Gascon. Not a real business.</p>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero__grid" data-enter>
+      <div class="hero__text">
+        <p class="small-caps">Coffee bar &amp; bistro · Bacolod</p>
+        <h1>Coffee roasted in the back room, <i>tablea</i> from Negros, a kitchen until nine.</h1>
+        <p class="lede">A thirty-seat coffee bar and bistro on Lacson Street. Espresso and filter at the bar, rice plates and pastries from the kitchen.</p>
+        <dl class="hero__meta">
+          <dt>Open</dt><dd data-assumed>Daily, 7:00–22:00</dd>
+          <dt>Where</dt><dd>Lacson Street, Bacolod</dd>
+        </dl>
+        <div class="hero__cta">
+          <a class="btn" href="#reserve">Reserve a table</a>
+          <a class="btn btn--line" href="#menu">See the menu</a>
+        </div>
+      </div>
+      <picture class="ph" data-phone-fill>
+        <source media="(max-width: 639px)" srcset="img/photo-m189498721-780x975.webp 780w" sizes="100vw">
+        <img src="img/photo-m189498721.webp" srcset="img/photo-m189498721-500.webp 500w, img/photo-m189498721-960.webp 960w, img/photo-m189498721-1280.webp 1280w, img/photo-m189498721.webp 1920w" sizes="(max-width: 1023px) 100vw, 58vw" width="1920" height="1280" alt="A tray of four coffees carried along the wooden bar" fetchpriority="high" decoding="async" data-source="library-057" data-subject="bar" style="object-position:45% 60%">
+      </picture>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <div class="wrap visit__grid">
+      <div>
+        <p class="small-caps">Hours &amp; address</p>
+        <h2>Lacson Street, a short walk from the plaza</h2>
+        <table class="hours" data-assumed>
+          <tr><th scope="row">Monday to Thursday</th><td>7:00–21:00</td></tr>
+          <tr><th scope="row">Friday and Saturday</th><td>7:00–23:00</td></tr>
+          <tr><th scope="row">Sunday</th><td>8:00–20:00</td></tr>
+          <tr><th scope="row">Kitchen</th><td>closes an hour before</td></tr>
+        </table>
+        <address>Lacson Street, Bacolod, Negros Occidental<br>Street parking on the side road · step-free entrance</address>
+        <div class="cta">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Lacson+Street+Bacolod" target="_blank" rel="noopener">Get directions</a>
+          <a class="btn btn--line" href="mailto:hello@casatablea.example">Email the bar</a>
+        </div>
+      </div>
+      <div class="ph">
+        <img src="img/photo-m61716670.webp" srcset="img/photo-m61716670-500.webp 500w, img/photo-m61716670-960.webp 960w, img/photo-m61716670.webp 1280w" sizes="(max-width: 1023px) 100vw, 50vw" width="1280" height="853" alt="Two streams of espresso running into a white cup" loading="lazy" decoding="async" data-source="library-057" data-subject="bar" style="object-position:45% 60%">
+      </div>
+    </div>
+  </section>
+
+  <section class="menu" id="menu">
+    <div class="wrap menu__grid">
+      <div>
+        <p class="small-caps">Menu</p>
+        <h2 class="sec-title">What the bar and kitchen make</h2>
+        <p class="sec-lede">The espresso changes with each roast. Ask at the bar which beans are on today.</p>
+        <div class="filters" role="group" aria-label="Filter the menu">
+          <button class="chip" data-cat="all" aria-pressed="true">Everything</button>
+          <button class="chip" data-cat="coffee" aria-pressed="false">Coffee</button>
+          <button class="chip" data-cat="tablea" aria-pressed="false">Tablea &amp; tea</button>
+          <button class="chip" data-cat="breakfast" aria-pressed="false">Breakfast</button>
+          <button class="chip" data-cat="plates" aria-pressed="false">Bistro plates</button>
+          <button class="chip" data-cat="pastry" aria-pressed="false">Pastry</button>
+        </div>
+        <ul class="items" id="items" aria-live="polite"></ul>
+        <p class="menu-note">Prices in pesos, service charge not included. Tell us about allergies when you order.</p>
+      </div>
+      <div class="ph">
+        <img src="img/photo-m201752739.webp" srcset="img/photo-m201752739-500.webp 500w, img/photo-m201752739-960.webp 960w, img/photo-m201752739.webp 1280w" sizes="(max-width: 1023px) 100vw, 34vw" width="1280" height="1910" alt="Milk steamed into a red pitcher at the machine" loading="lazy" decoding="async" data-source="library-057" data-subject="bar" style="object-position:40% 55%">
+      </div>
+    </div>
+  </section>
+
+  <section class="craft" id="bar">
+    <div class="wrap">
+      <div class="craft__head">
+        <div>
+          <p class="small-caps">The bar</p>
+          <h2 class="sec-title">Three ways we brew the same bean</h2>
+        </div>
+        <p class="sec-lede">Every coffee on the menu starts on one of three set-ups. If you can't decide, ask for a flight of all three.</p>
+      </div>
+      <div class="mosaic">
+        <div class="ph m1"><img src="img/photo-m61713028.webp" srcset="img/photo-m61713028-500.webp 500w, img/photo-m61713028-960.webp 960w, img/photo-m61713028.webp 1280w" sizes="(max-width: 760px) 100vw, 58vw" width="1280" height="853" alt="Espresso running from a bottomless portafilter" loading="lazy" decoding="async" data-source="library-057" data-subject="bar" style="object-position:60% 50%"></div>
+        <div class="ph m2"><img src="img/photo-m61713103.webp" srcset="img/photo-m61713103-500.webp 500w, img/photo-m61713103-960.webp 960w, img/photo-m61713103.webp 1280w" sizes="(max-width: 760px) 100vw, 42vw" width="1280" height="853" alt="Filter coffee dripping into a glass server on a scale" loading="lazy" decoding="async" data-source="library-057" data-subject="bar" style="object-position:58% 45%"></div>
+        <div class="ph m3"><img src="img/photo-m187311853-1200.webp" width="1200" height="800" sizes="(max-width: 760px) 50vw, 25vw" alt="A barista's hands tamping ground coffee" loading="lazy" decoding="async" data-source="library-057" data-subject="bar" style="object-position:58% 50%"></div>
+        <div class="ph m4"><img src="img/photo-m61714648-500.webp" srcset="img/photo-m61714648-500.webp 500w, img/photo-m61714648-960.webp 960w" sizes="(max-width: 760px) 50vw, 17vw" width="960" height="1433" alt="Espresso poured from a small jug into a white cup" loading="lazy" decoding="async" data-source="library-057" data-subject="hands" style="object-position:60% 70%"></div>
+      </div>
+      <div class="brew">
+        <div><h3>Espresso</h3><p>18 grams in, 36 out, about half a minute. Pulled on a two-group machine we service every month.</p></div>
+        <div><h3>Pour-over</h3><p>One cup at a time on a scale, for the lighter roasts where you taste the fruit first.</p></div>
+        <div><h3>Batch filter</h3><p>Brewed every hour from 7:00, for when you need a cup on the way to work.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roastery">
+    <div class="wrap">
+      <div class="roast__head">
+        <div>
+          <p class="small-caps">The roastery</p>
+          <h2 class="sec-title">Roasted twice a week behind the counter</h2>
+        </div>
+        <div>
+          <p class="sec-lede">Green beans from farms in Mount Kanlaon and Benguet, roasted in small batches so nothing on the shelf is older than ten days.</p>
+          <div class="roast-days"><div><b>Tuesday</b>espresso roast</div><div><b>Friday</b>filter roast</div><div><b data-assumed>₱480</b>per 250 g bag</div></div>
+        </div>
+      </div>
+      <div class="roast__grid">
+        <div class="ph"><img src="img/photo-m147143963.webp" srcset="img/photo-m147143963-500.webp 500w, img/photo-m147143963-960.webp 960w, img/photo-m147143963.webp 1280w" sizes="(max-width: 760px) 100vw, 33vw" width="1280" height="901" alt="Freshly roasted beans pouring from the drum into the cooling tray" loading="lazy" decoding="async" data-source="library-057" data-subject="roast" style="object-position:40% 50%"></div>
+        <div class="ph"><img src="img/photo-m62054123-960.webp" srcset="img/photo-m62054123-500.webp 500w, img/photo-m62054123-960.webp 960w, img/photo-m62054123.webp 1280w" sizes="(max-width: 760px) 50vw, 33vw" width="1280" height="853" alt="A hand sorting green coffee beans in a wide basket" loading="lazy" decoding="async" data-source="library-057" data-subject="roast" style="object-position:25% 35%"></div>
+        <div class="ph"><img src="img/photo-m147143894-1200.webp" width="1200" height="800" sizes="(max-width: 760px) 50vw, 33vw" alt="A sample trier pulled from the roaster holding beans mid-roast" loading="lazy" decoding="async" data-source="library-057" data-subject="roast" style="object-position:50% 50%"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reserve" id="reserve">
+    <div class="wrap">
+      <p class="small-caps">Reservations</p>
+      <h2 class="sec-title">Reserve a table</h2>
+      <p class="sec-lede" style="margin-bottom:36px">We hold tables for 15 minutes. Walk-ins are welcome at the bar any time.</p>
+      <div class="reserve__grid">
+        <form class="panel" id="resForm" novalidate>
+          <fieldset class="group">
+            <legend class="step-h">Day</legend>
+            <div class="dates" id="dates"></div>
+          </fieldset>
+          <fieldset class="group">
+            <legend class="step-h">Guests</legend>
+            <div class="party">
+              <button type="button" id="minus" aria-label="One guest fewer">−</button>
+              <output id="partyOut" aria-live="polite">2 guests</output>
+              <button type="button" id="plus" aria-label="One guest more">+</button>
+            </div>
+          </fieldset>
+          <fieldset class="group">
+            <legend class="step-h">Time</legend>
+            <div class="slots" id="slots"></div>
+            <p class="err" id="slot-err"></p>
+          </fieldset>
+          <fieldset class="group">
+            <legend class="step-h">Seating</legend>
+            <div class="seg">
+              <label><input type="radio" name="area" value="Inside, by the bar" checked><span>By the bar</span></label>
+              <label><input type="radio" name="area" value="Inside, dining room"><span>Dining room</span></label>
+              <label><input type="radio" name="area" value="Garden"><span>Garden</span></label>
+            </div>
+          </fieldset>
+          <div class="f"><label for="rname">Name for the booking</label><input id="rname" autocomplete="name" required><span class="err" id="rname-err"></span></div>
+          <div class="f"><label for="remail">Email for the confirmation</label><input id="remail" type="email" autocomplete="email" required><span class="err" id="remail-err"></span></div>
+        </form>
+        <aside class="panel summary" aria-labelledby="sumTitle">
+          <h3 id="sumTitle">Your table</h3>
+          <ul class="sum">
+            <li><span>Day</span><span id="sDay">–</span></li>
+            <li><span>Time</span><span id="sTime">Pick a time</span></li>
+            <li><span>Guests</span><span id="sParty">2</span></li>
+            <li><span>Seating</span><span id="sArea">By the bar</span></li>
+          </ul>
+          <button class="btn" type="submit" form="resForm">Request this table</button>
+          <p class="done" id="resDone" role="status"></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="close">
+    <div class="wrap">
+      <p class="huge">Casa <i>Tablea</i></p>
+      <div class="close__row">
+        <p>Lacson Street, Bacolod<br><a class="link" href="mailto:hello@casatablea.example">hello@casatablea.example</a></p>
+        <p>Portfolio demo by Paulo Gascon. Casa Tablea is a fictional business.</p>
+      </div>
+      <p class="credits">Photographs by Shixart1985 (<a class="link" href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>), Jameswasswa (<a class="link" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>), and Blake Richard Verdoorn, Joshua Newton, Thomas Martinsen, Nathan Dumlao and Gold Coast Media Lab (CC0), via <a class="link" href="https://commons.wikimedia.org/">Wikimedia Commons</a>. Resized, some cropped. <a class="link" href="img/credits.json">Full list</a>.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bar" aria-label="Quick actions">
+  <a href="#reserve">Reserve a table</a>
+  <a href="https://www.google.com/maps/search/?api=1&amp;query=Lacson+Street+Bacolod" target="_blank" rel="noopener">Get directions</a>
+</nav>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  // nav
+  const nav = $('nav'), mb = $('menuBtn');
+  mb.addEventListener('click', () => { const o = nav.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.textContent = o ? 'Close' : 'Menu'; document.body.style.overflow = o ? 'hidden' : ''; });
+  document.querySelectorAll('#navList a').forEach(a => a.addEventListener('click', () => nav.classList.contains('open') && mb.click()));
+
+  // menu data (prices assumed for the demo)
+  const MENU = [
+    ['coffee','Espresso','Today\'s espresso roast, a double shot.',120],
+    ['coffee','Flat white','Double shot, steamed milk, a thin layer of foam.',170],
+    ['coffee','Iced muscovado latte','Negros muscovado syrup made in-house, over ice.',190,'House'],
+    ['coffee','Pour-over','Single origin, brewed to order. Ask which farm is on.',210],
+    ['coffee','Batch filter','Refills at half price while you stay.',110],
+    ['tablea','Tsokolate de batirol','Tablea from Negros, whisked hot with a wooden batidor.',180,'House'],
+    ['tablea','Iced tablea','Bittersweet, poured over milk and ice.',190],
+    ['tablea','Tanglad and ginger tea','Lemongrass and ginger from the market, steeped fresh.',130],
+    ['breakfast','Longganisa rice plate','Bacolod garlic longganisa, egg, atchara and garlic rice.',290],
+    ['breakfast','Danggit and egg','Crisp dried fish, fried egg, vinegar dip, rice.',280],
+    ['breakfast','Sourdough toast','Butter and muscovado, or calamansi curd.',160],
+    ['plates','Chicken inasal plate','Grilled leg quarter, annatto oil, garlic rice, sinamak.',360,'House'],
+    ['plates','Kansi','Beef shank and bone marrow soured with batuan.',420],
+    ['plates','Grilled eggplant salad','Smoked eggplant, tomato, salted egg, shallot.',240,'Vegetarian'],
+    ['pastry','Piaya','Flatbread filled with muscovado, baked to order.',90],
+    ['pastry','Napoleones','Puff pastry, custard, sugar glaze.',110],
+    ['pastry','Tablea brownie','Dense, made with our own tablea.',120]
+  ];
+  const items = $('items');
+  function render(cat){
+    items.innerHTML = '';
+    MENU.filter(m => cat === 'all' || m[0] === cat).forEach((m, n) => {
+      const li = document.createElement('li'); li.className = 'item'; li.style.animationDelay = Math.min(n * 30, 240) + 'ms';
+      li.innerHTML = `<h3>${m[1]}${m[4] ? `<span class="tagv">${m[4]}</span>` : ''}</h3><span class="pr" data-assumed>₱${m[3]}</span><p>${m[2]}</p>`;
+      items.appendChild(li);
+    });
+  }
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+    render(c.dataset.cat);
+  }));
+  render('all');
+
+  // reservation
+  const state = { day: null, time: null, party: 2, area: 'By the bar' };
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dates = $('dates'); const today = new Date();
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today); d.setDate(today.getDate() + i);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'date';
+    b.innerHTML = `${i === 0 ? 'Today' : days[d.getDay()]}<b>${d.getDate()}</b>${months[d.getMonth()]}`;
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]}`);
+    b.addEventListener('click', () => { [...dates.children].forEach(x => x.setAttribute('aria-pressed', x === b)); state.day = d; state.time = null; buildSlots(); sync(); });
+    dates.appendChild(b);
+  }
+  function seeded(n){ const x = Math.sin(n) * 10000; return x - Math.floor(x); }
+  function buildSlots(){
+    const slots = $('slots'); slots.innerHTML = '';
+    const d = state.day || today; const close = d.getDay() === 5 || d.getDay() === 6 ? 22 : d.getDay() === 0 ? 19 : 20;
+    for (let h = 11; h <= close; h++) for (const m of [0, 30]) {
+      if (h === close && m === 30) continue;
+      const t = `${h}:${m ? '30' : '00'}`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'slot'; b.textContent = t;
+      const full = seeded(d.getDate() * 100 + h * 2 + (m ? 1 : 0) + state.party) < (state.party > 4 ? 0.45 : 0.22);
+      const past = !state.day || (d.toDateString() === today.toDateString() && (h < today.getHours() || (h === today.getHours() && m <= today.getMinutes())));
+      b.disabled = full || (state.day && past);
+      if (full) b.setAttribute('aria-label', t + ', fully booked');
+      b.setAttribute('aria-pressed', state.time === t);
+      b.addEventListener('click', () => { state.time = t; [...slots.children].forEach(x => x.setAttribute('aria-pressed', x === b)); $('slot-err').textContent = ''; sync(); });
+      slots.appendChild(b);
+    }
+    if (!state.day) [...slots.children].forEach(x => x.disabled = true);
+  }
+  $('minus').addEventListener('click', () => { state.party = Math.max(1, state.party - 1); party(); });
+  $('plus').addEventListener('click', () => { state.party = Math.min(10, state.party + 1); party(); });
+  function party(){ $('partyOut').textContent = state.party + (state.party === 1 ? ' guest' : ' guests'); $('minus').disabled = state.party === 1; $('plus').disabled = state.party === 10; state.time = null; buildSlots(); sync(); }
+  document.querySelectorAll('input[name=area]').forEach(r => r.addEventListener('change', () => { state.area = r.nextElementSibling.textContent; sync(); }));
+  function sync(){
+    $('sDay').textContent = state.day ? `${days[state.day.getDay()]} ${state.day.getDate()} ${months[state.day.getMonth()]}` : 'Pick a day';
+    $('sTime').textContent = state.time || 'Pick a time';
+    $('sParty').textContent = state.party;
+    $('sArea').textContent = state.area;
+    $('resDone').textContent = '';
+  }
+  $('resForm').addEventListener('submit', e => {
+    e.preventDefault(); let ok = true;
+    const need = (id, good, msg) => { $(id + '-err').textContent = good ? '' : msg; $(id).setAttribute('aria-invalid', !good); if (!good && ok) { $(id).focus(); ok = false; } };
+    if (!state.day || !state.time) { $('slot-err').textContent = !state.day ? 'Pick a day first, then a time.' : 'Pick one of the open times.'; ok = false; }
+    need('rname', $('rname').value.trim().length > 1, 'Add the name we should hold the table under.');
+    need('remail', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('remail').value.trim()), 'Use an email like name@mail.com.');
+    $('resDone').textContent = ok ? 'This is a portfolio demo, so no table was booked. A live site would email the confirmation.' : '';
+  });
+  party(); sync();
+  // open on the first day that still has free times
+  for (const b of dates.children) { b.click(); if ([...$('slots').children].some(s => !s.disabled)) break; }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helm · Executive assistant command center (sample site)</title>
+<meta name="description" content="A command center for executive assistants: inbox triage, today's calendar, the content queue and weekly numbers in one keyboard-first screen.">
+<meta name="theme-color" content="#070a0f">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://paulogascon.github.io/portfolio/demos/helm/">
+<meta property="og:title" content="Sample assistant ops desk by Paulo Gascon">
+<meta property="og:description" content="Helm runs on made-up data. Try the inbox shortcuts, calendar and content queue.">
+<meta property="og:image" content="https://paulogascon.github.io/portfolio/demos/previews/helm.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a0f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%235eead4' stroke-width='2.5'/%3E%3Cpath d='M16 4v6M16 22v6M4 16h6M22 16h6' stroke='%23fbbf24' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#070a0f; --glass:rgba(17,23,31,.58); --glass-2:rgba(255,255,255,.04); --edge:rgba(255,255,255,.08); --edge-top:rgba(255,255,255,.18);
+  --text:#e8edf2; --text-2:#b6c0cc; --muted:#7f8b99; --teal:#5eead4; --teal-d:#14b8a6; --amber:#fbbf24; --rose:#fb7185; --blue:#7dd3fc;
+  --ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Inter","Helvetica Neue",Arial,sans-serif;
+  --disp:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --r:18px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 var(--ui);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit}
+img{display:block}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--teal);color:#04201c;padding:8px 12px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
+
+/* ambient light */
+.amb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+.amb.a{width:560px;height:560px;left:-140px;top:-160px;background:radial-gradient(circle,rgba(20,184,166,.32),transparent 70%)}
+.amb.b{width:520px;height:520px;right:-160px;top:30%;background:radial-gradient(circle,rgba(251,191,36,.16),transparent 70%)}
+.amb.c{width:640px;height:640px;left:30%;bottom:-320px;background:radial-gradient(circle,rgba(56,189,248,.14),transparent 70%)}
+
+.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--edge);border-top-color:var(--edge-top);border-radius:var(--r);box-shadow:0 18px 40px -18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+
+/* shell */
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:232px 1fr;min-height:100vh;gap:16px;padding:16px}
+.side{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:18px 14px;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font:700 19px var(--disp);padding:4px 8px}
+.logo svg{width:28px;height:28px}
+.logo small{display:block;font:500 11px var(--ui);color:var(--muted);letter-spacing:.02em}
+.who{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--glass-2);border:1px solid var(--edge)}
+.av{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:700 13px var(--ui);color:#04201c;background:linear-gradient(135deg,var(--teal),#a7f3d0);flex:none}
+.who b{display:block;font-size:13px}
+.who span{font-size:12px;color:var(--muted)}
+.snav{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.snav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-decoration:none;color:var(--text-2);transition:background-color 150ms ease,color 150ms ease}
+.snav a:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.snav a[aria-current="true"]{background:rgba(94,234,212,.12);color:var(--teal)}
+.snav svg{width:18px;height:18px;flex:none}
+.snav .count{margin-left:auto;font:600 11px var(--mono);background:rgba(255,255,255,.08);padding:2px 7px;border-radius:999px;color:var(--text-2)}
+.snav kbd{margin-left:auto}
+.side .foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 8px}
+kbd{font:600 11px var(--mono);padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-bottom-width:2px;color:var(--text-2);white-space:nowrap}
+
+.main{display:grid;gap:16px;align-content:start;min-width:0}
+.top{display:flex;align-items:center;gap:14px;padding:12px 14px}
+.top h1{font:600 20px var(--disp);margin:0;letter-spacing:-.01em}
+.top .date{color:var(--muted);font-size:13px}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.25);border:1px solid var(--edge);border-radius:12px;padding:0 10px;min-height:40px;width:min(340px,40vw)}
+.search svg{width:16px;height:16px;color:var(--muted);flex:none}
+.search input{flex:1;background:transparent;border:0;color:var(--text);font:14px var(--ui);min-height:38px;min-width:0}
+.search input:focus{outline:none}
+.search:focus-within{border-color:rgba(94,234,212,.5)}
+.iconbtn{min-height:40px;min-width:40px;border-radius:12px;border:1px solid var(--edge);background:rgba(255,255,255,.04);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;transition:background-color 150ms ease,transform 120ms var(--ease-out)}
+.iconbtn:hover{background:rgba(255,255,255,.08)}
+.iconbtn:active{transform:scale(.97)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi{padding:16px 18px;display:grid;gap:6px;position:relative;overflow:hidden}
+.kpi .lab{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+.kpi .val{font:600 30px/1.1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
+.delta{font:600 12px var(--mono)}
+.delta.up{color:var(--teal)}.delta.down{color:var(--amber)}
+.spark{height:34px;width:100%}
+.ring{position:absolute;right:16px;top:16px;width:54px;height:54px}
+.ring circle{fill:none;stroke-width:6}
+.ring .bgc{stroke:rgba(255,255,255,.08)}
+.ring .fg{stroke:var(--teal);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 500ms var(--ease-out)}
+
+/* grid */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+.panel{padding:16px;min-width:0}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ph h2{font:600 15px var(--disp);margin:0}
+.ph .sub{color:var(--muted);font-size:12px}
+.ph .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.tabs{display:flex;gap:4px;background:rgba(0,0,0,.25);border:1px solid var(--edge);border-radius:10px;padding:3px}
+.tab{border:0;background:transparent;border-radius:8px;padding:5px 10px;min-height:30px;cursor:pointer;color:var(--text-2);font-size:12px;font-weight:600}
+.tab[aria-selected="true"]{background:rgba(255,255,255,.1);color:var(--text)}
+
+/* inbox */
+.inbox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;min-height:460px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px;align-content:start;max-height:520px;overflow:auto;scrollbar-width:thin}
+.row{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.row:hover{background:rgba(255,255,255,.04)}
+.row[aria-selected="true"]{background:rgba(94,234,212,.09);border-color:rgba(94,234,212,.28)}
+.src{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.92);display:grid;place-items:center}
+.src img{width:16px;height:16px;object-fit:contain}
+.row b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .subj{font-size:13px;color:var(--text-2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .meta{display:grid;justify-items:end;gap:4px;font:500 11px var(--mono);color:var(--muted)}
+.pri{font:700 10px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:6px}
+.pri.high{background:rgba(251,113,133,.15);color:var(--rose)}
+.pri.med{background:rgba(251,191,36,.13);color:var(--amber)}
+.pri.low{background:rgba(255,255,255,.07);color:var(--muted)}
+.detail{background:rgba(0,0,0,.22);border:1px solid var(--edge);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.detail h3{margin:0;font:600 16px/1.3 var(--disp)}
+.detail .from{font-size:12px;color:var(--muted)}
+.detail .body{font-size:14px;color:var(--text-2);line-height:1.6}
+.suggest{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgba(94,234,212,.3);background:rgba(94,234,212,.08);color:var(--teal);border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;font-size:12px;font-weight:600;transition:background-color 150ms ease,transform 120ms var(--ease-out)}
+.chip:hover{background:rgba(94,234,212,.16)}
+.chip:active{transform:scale(.97)}
+.reply{width:100%;min-height:84px;resize:vertical;background:rgba(0,0,0,.3);border:1px solid var(--edge);border-radius:10px;color:var(--text);font:13px/1.5 var(--ui);padding:10px}
+.reply:focus{outline:none;border-color:rgba(94,234,212,.5)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.act{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.04);cursor:pointer;font-size:12px;font-weight:600;transition:background-color 150ms ease,transform 120ms var(--ease-out)}
+.act:hover{background:rgba(255,255,255,.09)}
+.act:active{transform:scale(.97)}
+.act.pri-act{background:var(--teal);color:#04201c;border-color:var(--teal)}
+.act.pri-act kbd{background:rgba(4,32,28,.15);border-color:rgba(4,32,28,.25);color:#04201c}
+.zero{display:grid;place-items:center;text-align:center;gap:6px;padding:40px 10px;color:var(--muted)}
+.zero b{font:600 18px var(--disp);color:var(--text)}
+
+/* calendar */
+.cal{position:relative;display:grid;grid-template-columns:44px 1fr;max-height:520px;overflow:auto;scrollbar-width:thin}
+.hours{display:grid;grid-auto-rows:56px;font:500 11px var(--mono);color:var(--muted)}
+.hours span{transform:translateY(-7px)}
+.lanes{position:relative;background:repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 1px,transparent 1px 56px);height:calc(56px * 11)}
+.ev{position:absolute;left:6px;right:6px;border-radius:10px;padding:6px 10px;font-size:12px;overflow:hidden;border-left:3px solid;cursor:default;display:flex;gap:8px;align-items:flex-start}
+.ev b{display:block;font-size:12.5px;line-height:1.25}
+.ev span{color:var(--text-2);font:500 11px var(--mono)}
+.ev img{width:14px;height:14px;margin-top:2px;flex:none}
+.ev.t{background:rgba(94,234,212,.12);border-color:var(--teal)}
+.ev.a{background:rgba(251,191,36,.11);border-color:var(--amber)}
+.ev.b{background:rgba(125,211,252,.11);border-color:var(--blue)}
+.ev.r{background:rgba(251,113,133,.11);border-color:var(--rose)}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--rose);z-index:2}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rose)}
+.now span{position:absolute;right:4px;top:-18px;font:600 10px var(--mono);color:var(--rose)}
+
+/* content queue */
+.q{width:100%;border-collapse:collapse}
+.q th{font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--edge)}
+.q td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle;font-size:13px}
+.q tr:last-child td{border-bottom:0}
+.q .ttl{display:flex;align-items:center;gap:10px}
+.q .ttl b{font-weight:600}
+.st{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono);padding:3px 8px;border-radius:999px}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.draft{color:var(--amber);background:rgba(251,191,36,.1)}
+.st.sched{color:var(--teal);background:rgba(94,234,212,.1)}
+.st.posted{color:var(--muted);background:rgba(255,255,255,.06)}
+.mini{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(94,234,212,.35);background:transparent;color:var(--teal);cursor:pointer;font-size:12px;font-weight:600;transition:background-color 150ms ease,transform 120ms var(--ease-out)}
+.mini:hover{background:rgba(94,234,212,.1)}
+.mini:active{transform:scale(.97)}
+.mono{font-family:var(--mono);font-size:12px;color:var(--text-2);white-space:nowrap}
+.st{white-space:nowrap}
+
+/* shortcuts */
+.keys{display:grid;gap:2px}
+.key{display:flex;justify-content:space-between;align-items:center;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;color:var(--text-2)}
+.key:last-child{border:0}
+.key span:last-child{display:flex;gap:4px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;z-index:60;transform:translate(-50%,140%);opacity:0;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;transition:transform 400ms ease,opacity 300ms ease;border-radius:14px}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.toast button{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(255,255,255,.08);cursor:pointer;font-size:12px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+
+/* help modal */
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(3,5,8,.6);padding:20px}
+.modal.open{display:grid}
+.modal .box{width:min(520px,100%);padding:22px;animation:pop 200ms var(--ease-out)}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.modal h2{margin:0 0 12px;font:600 18px var(--disp)}
+
+.tabbar{display:none}
+.phone-note{display:none}
+
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr;padding:12px;padding-bottom:92px}
+  .side{display:none}
+  .phone-note{display:block;margin:0;padding:0 4px;font-size:12.5px;color:var(--muted)}
+  .top{flex-wrap:wrap}
+  .search{order:3;width:100%;margin-left:0}
+  .inbox{grid-template-columns:1fr}
+  .list{max-height:none}
+  .q thead{display:none}
+  .q tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .q td{border:0;padding:0 4px}
+  .q td:nth-child(1){grid-column:1/-1}
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;padding:6px;border-radius:18px}
+  .tabbar a{display:grid;justify-items:center;gap:2px;min-height:52px;align-content:center;text-decoration:none;color:var(--text-2);font-size:11px;font-weight:600;border-radius:12px}
+  .tabbar a[aria-current="true"]{background:rgba(94,234,212,.12);color:var(--teal)}
+  .tabbar svg{width:20px;height:20px}
+  .kbd-only,.kbd-hint{display:none!important}
+  .ph{flex-wrap:wrap}
+  .ph .right{margin-left:0;width:100%}
+  .tabs{width:100%}
+  .tab{flex:1}
+  .kpi:first-child .lab{padding-right:60px}
+}
+@media (max-width:520px){
+  .kpi .val{font-size:24px}
+  .ring{width:44px;height:44px}
+}
+@media (hover:none){.kbd-hint{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<!-- Demo concept: Helm (fictional), an ops desk for an executive assistant. Mode: Operate. Dark liquid glass: graphite ground, ambient teal / amber / sky light, 24px blur glass panels. Keyboard-first: actions are instant (no animation on keyboard actions). All names and numbers are sample data. -->
+<a class="skip" href="#inboxPanel">Skip to inbox</a>
+<div class="amb a" aria-hidden="true"></div><div class="amb b" aria-hidden="true"></div><div class="amb c" aria-hidden="true"></div>
+
+<div class="shell">
+  <aside class="side glass" aria-label="Workspace">
+    <div class="logo">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="8" fill="none" stroke="#5eead4" stroke-width="2.5"/><path d="M16 3v7M16 22v7M3 16h7M22 16h7" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/></svg>
+      <span>Helm<small>Ops desk</small></span>
+    </div>
+    <div class="who"><span class="av" aria-hidden="true">AV</span><div><b>Andrea Villanueva</b><span>CEO · Kahoy Studio</span></div></div>
+    <nav aria-label="Sections">
+      <ul class="snav">
+        <li><a href="#inboxPanel" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></svg>Inbox<span class="count" id="navCount">8</span></a></li>
+        <li><a href="#calPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4m8-4v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Today<kbd class="kbd-hint">G C</kbd></a></li>
+        <li><a href="#queuePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Content queue<kbd class="kbd-hint">G Q</kbd></a></li>
+        <li><a href="#kpis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9l-5 5l-4-4l-3 3"/></svg>This week<kbd class="kbd-hint">G K</kbd></a></li>
+      </ul>
+    </nav>
+    <p class="foot">Portfolio demo by Paulo Gascon. Sample data only.<br>Press <kbd>?</kbd> for shortcuts.</p>
+  </aside>
+
+  <main class="main" id="main">
+    <p class="phone-note">Portfolio demo by Paulo Gascon. Sample data only.</p>
+    <header class="top glass">
+      <div>
+        <h1>Good morning, Andrea</h1>
+        <div class="date" id="today"></div>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21l-4.3-4.3"/></svg>
+        <span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search inbox</span>
+        <input id="search" type="search" placeholder="Search inbox" autocomplete="off">
+        <kbd class="kbd-hint">/</kbd>
+      </label>
+      <button class="iconbtn kbd-only" id="helpBtn" aria-haspopup="dialog">Shortcuts <kbd>?</kbd></button>
+    </header>
+
+    <section class="kpis" id="kpis" aria-label="This week's numbers">
+      <div class="kpi glass">
+        <div class="lab">Inbox handled today</div>
+        <div class="val" id="kHandled">33<small>/ 41</small></div>
+        <span class="delta up" id="kPct">80% cleared</span>
+        <svg class="ring" viewBox="0 0 60 60" aria-hidden="true"><circle class="bgc" cx="30" cy="30" r="24"/><circle class="fg" id="ring" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="30"/></svg>
+      </div>
+      <div class="kpi glass">
+        <div class="lab">Median first reply <span class="delta up">−18 min</span></div>
+        <div class="val">1h 12<small>min</small></div>
+        <svg class="spark" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5eead4" stop-opacity=".35"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/></linearGradient></defs><path d="M0 8 L28 12 L57 10 L85 18 L114 16 L142 22 L171 24 L200 26 L200 34 L0 34Z" fill="url(#g1)"/><path d="M0 8 L28 12 L57 10 L85 18 L114 16 L142 22 L171 24 L200 26" fill="none" stroke="#5eead4" stroke-width="2"/></svg>
+      </div>
+      <div class="kpi glass">
+        <div class="lab">Posts scheduled this week <span class="delta up" id="kPostsD">+2</span></div>
+        <div class="val" id="kPosts">7</div>
+        <svg class="spark" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><g fill="#fbbf24" opacity=".85"><rect x="4" y="20" width="18" height="14" rx="3"/><rect x="33" y="14" width="18" height="20" rx="3"/><rect x="62" y="24" width="18" height="10" rx="3"/><rect x="91" y="10" width="18" height="24" rx="3"/><rect x="120" y="18" width="18" height="16" rx="3"/><rect x="149" y="6" width="18" height="28" rx="3"/><rect x="178" y="16" width="18" height="18" rx="3" opacity=".4"/></g></svg>
+      </div>
+      <div class="kpi glass">
+        <div class="lab">Hours handed back to Andrea <span class="delta down">−1.5</span></div>
+        <div class="val">11.5<small>h this week</small></div>
+        <svg class="spark" viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 L28 18 L57 20 L85 12 L114 9 L142 14 L171 8 L200 12" fill="none" stroke="#7dd3fc" stroke-width="2"/><circle cx="200" cy="12" r="3" fill="#7dd3fc"/></svg>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="panel glass" id="inboxPanel" aria-labelledby="inboxH">
+        <div class="ph">
+          <h2 id="inboxH">Inbox triage</h2>
+          <span class="sub" id="inboxSub">8 to handle</span>
+          <div class="right">
+            <div class="tabs" role="tablist" aria-label="Filter inbox">
+              <button class="tab" role="tab" aria-selected="true" data-f="all">All <kbd class="kbd-hint">1</kbd></button>
+              <button class="tab" role="tab" aria-selected="false" data-f="reply">Needs reply <kbd class="kbd-hint">2</kbd></button>
+              <button class="tab" role="tab" aria-selected="false" data-f="fyi">FYI <kbd class="kbd-hint">3</kbd></button>
+            </div>
+          </div>
+        </div>
+        <div class="inbox">
+          <ul class="list" id="list" role="listbox" aria-label="Messages" tabindex="0"></ul>
+          <div class="detail" id="detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="panel glass" id="calPanel" aria-labelledby="calH">
+        <div class="ph"><h2 id="calH">Today</h2><span class="sub" id="calSub">7 blocks · 2 calls</span></div>
+        <div class="cal" id="cal">
+          <div class="hours" id="hours"></div>
+          <div class="lanes" id="lanes"></div>
+        </div>
+      </section>
+
+      <section class="panel glass" id="queuePanel" aria-labelledby="qH">
+        <div class="ph"><h2 id="qH">Content queue</h2><span class="sub">This week, all channels</span></div>
+        <table class="q">
+          <thead><tr><th scope="col">Post</th><th scope="col">Owner</th><th scope="col">Goes out</th><th scope="col">Status</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Action</span></th></tr></thead>
+          <tbody id="queue"></tbody>
+        </table>
+      </section>
+
+      <section class="panel glass kbd-only" aria-labelledby="kH">
+        <div class="ph"><h2 id="kH">Keyboard</h2><span class="sub">Faster than the mouse</span></div>
+        <div class="keys">
+          <div class="key"><span>Next / previous message</span><span><kbd>J</kbd><kbd>K</kbd></span></div>
+          <div class="key"><span>Archive</span><span><kbd>E</kbd></span></div>
+          <div class="key"><span>Reply with a draft</span><span><kbd>R</kbd></span></div>
+          <div class="key"><span>Snooze until 16:00</span><span><kbd>S</kbd></span></div>
+          <div class="key"><span>Delegate to the team</span><span><kbd>D</kbd></span></div>
+          <div class="key"><span>Undo last action</span><span><kbd>Z</kbd></span></div>
+          <div class="key"><span>Search</span><span><kbd>/</kbd></span></div>
+          <div class="key"><span>Go to calendar, queue, numbers</span><span><kbd>G</kbd><kbd>C</kbd> <kbd>Q</kbd> <kbd>K</kbd></span></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<nav class="tabbar glass" aria-label="Sections">
+  <a href="#inboxPanel" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></svg>Inbox</a>
+  <a href="#calPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4m8-4v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Today</a>
+  <a href="#queuePanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/></svg>Queue</a>
+  <a href="#kpis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9l-5 5l-4-4l-3 3"/></svg>Numbers</a>
+</nav>
+
+<div class="toast glass" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="undoBtn" type="button">Undo <kbd class="kbd-hint">Z</kbd></button></div>
+
+<div class="modal" id="help" role="dialog" aria-modal="true" aria-labelledby="helpH">
+  <div class="box glass">
+    <h2 id="helpH">Keyboard shortcuts</h2>
+    <div class="keys" id="helpKeys"></div>
+    <p style="color:var(--muted);font-size:12px;margin:14px 0 0">Press <kbd>Esc</kbd> to close.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const now = new Date();
+  $('today').textContent = now.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'}) + ' · 3 things need Andrea today';
+
+  const ICON = { gmail:'icons/gmail.svg', slack:'icons/slack.svg', notion:'icons/notion.svg', zoom:'icons/zoom.svg', cal:'icons/google-calendar.svg' };
+  let mail = [
+    {id:1, src:'gmail', from:'Rafael Gonzaga · Tanglaw Foods', subj:'Contract renewal: need the signed copy by Friday', pri:'high', type:'reply', t:'08:12',
+      body:'Hi Andrea, legal has approved the renewal with the new payment terms (net 30). Could you sign and send it back before Friday so we can start the January campaign on time?',
+      sug:['Signed copy attached, thank you','Signing today, will send by 17:00','Can we keep net 15?']},
+    {id:2, src:'slack', from:'Bea Santos · #podcast', subj:'Can we move the Ep. 49 recording to 15:00?', pri:'high', type:'reply', t:'08:40',
+      body:'Our guest lands at 13:20 instead of 11:00. 15:00 works for the studio. Does it work for Andrea?',
+      sug:['15:00 works, moving it now','Make it 15:30 to be safe','Let\'s push to tomorrow 10:00']},
+    {id:3, src:'gmail', from:'Accounts · Kahoy Studio', subj:'6 November invoices ready for approval (₱184,200)', pri:'med', type:'reply', t:'09:05',
+      body:'All six invoices match their purchase orders. The two largest are the editing retainer and the studio lease. Approve in the finance sheet or reply here.',
+      sug:['Approved, please schedule payment','Approve all except the lease','Send me the breakdown first']},
+    {id:4, src:'notion', from:'Content calendar', subj:'3 comments on the Ep. 48 script', pri:'med', type:'reply', t:'09:22',
+      body:'Mark left notes on the intro length, the sponsor read and the closing question. The script locks tomorrow at noon.',
+      sug:['Resolved, script is final','Andrea will review tonight']},
+    {id:5, src:'slack', from:'Mark Tolentino · #design', subj:'Thumbnail v3 uploaded, two options for Ep. 48', pri:'med', type:'reply', t:'09:48',
+      body:'Option A uses the studio photo, option B the quote card. A tested better on the last two episodes.',
+      sug:['Go with A','B this time, please','Can we see a third?']},
+    {id:6, src:'gmail', from:'Hana Kim · Manila Startup Week', subj:'Speaking invite: founders panel, 14 March', pri:'med', type:'reply', t:'10:02',
+      body:'We would love Andrea on the founders panel about building remote teams. 40 minutes, Taguig. Travel is covered.',
+      sug:['Andrea is interested, send details','Declining this year, thank you']},
+    {id:7, src:'zoom', from:'Zoom', subj:'Recording ready: Q1 planning call', pri:'low', type:'fyi', t:'10:15',
+      body:'The cloud recording of "Q1 planning" (52 minutes) is ready. The transcript will follow in about an hour.', sug:[]},
+    {id:8, src:'gmail', from:'The Operator weekly', subj:'Five calendar rules from chiefs of staff', pri:'low', type:'fyi', t:'07:30',
+      body:'This week: the no-meeting Wednesday, buffer blocks, and why the best assistants protect the first hour of the day.', sug:[]}
+  ];
+  let filter = 'all', sel = 0, q = '', last = null, handled = 33;
+  const total = 41;
+  const visible = () => mail.filter(m => (filter === 'all' || m.type === filter) && (!q || (m.subj + m.from).toLowerCase().includes(q)));
+
+  function renderList(){
+    const v = visible();
+    sel = Math.max(0, Math.min(sel, v.length - 1));
+    $('list').innerHTML = v.map((m, i) => `<li class="row" role="option" id="m${m.id}" aria-selected="${i === sel}" data-i="${i}">
+      <span class="src"><img src="${ICON[m.src]}" alt="${m.src === 'gmail' ? 'Gmail' : m.src === 'slack' ? 'Slack' : m.src === 'notion' ? 'Notion' : 'Zoom'}" width="16" height="16"></span>
+      <span><b>${m.from}</b><span class="subj">${m.subj}</span></span>
+      <span class="meta">${m.t}<span class="pri ${m.pri}">${m.pri === 'med' ? 'today' : m.pri === 'high' ? 'urgent' : 'later'}</span></span></li>`).join('');
+    if (v[sel]) $('list').setAttribute('aria-activedescendant', 'm' + v[sel].id);
+    $('list').querySelectorAll('.row').forEach(r => r.addEventListener('click', () => { sel = +r.dataset.i; renderList(); }));
+    const left = mail.filter(m => m.type === 'reply').length;
+    $('inboxSub').textContent = mail.length ? `${mail.length} to handle · ${left} need a reply` : 'All clear';
+    $('navCount').textContent = mail.length;
+    renderDetail(v[sel]);
+    const r = $('list').querySelector('[aria-selected="true"]'); if (r) r.scrollIntoView({block:'nearest'});
+    $('kHandled').innerHTML = `${handled}<small>/ ${total}</small>`;
+    const pct = Math.round(handled / total * 100);
+    $('kPct').textContent = pct + '% cleared';
+    $('ring').style.strokeDashoffset = 150.8 * (1 - handled / total);
+  }
+  function renderDetail(m){
+    const d = $('detail');
+    if (!m) { d.innerHTML = `<div class="zero"><b>${q ? 'No messages match' : 'Inbox clear'}</b>${q ? 'Try another word, or press Esc to clear the search.' : 'Nothing left in this view. The next sweep is at 13:00.'}</div>`; return; }
+    d.innerHTML = `<div><div class="from">${m.from} · ${m.t}</div><h3>${m.subj}</h3></div>
+      <p class="body">${m.body}</p>
+      ${m.sug.length ? `<div class="suggest" aria-label="Suggested replies">${m.sug.map(s => `<button class="chip" type="button">${s}</button>`).join('')}</div>
+      <label style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)" for="draft">Reply draft</label><textarea class="reply" id="draft" placeholder="Pick a suggestion or write a reply"></textarea>` : ''}
+      <div class="acts">
+        ${m.sug.length ? `<button class="act pri-act" data-a="send" type="button">Send reply <kbd>R</kbd></button>` : ''}
+        <button class="act" data-a="archive" type="button">Archive <kbd class="kbd-hint">E</kbd></button>
+        <button class="act" data-a="snooze" type="button">Snooze <kbd class="kbd-hint">S</kbd></button>
+        <button class="act" data-a="delegate" type="button">Delegate <kbd class="kbd-hint">D</kbd></button>
+      </div>`;
+    d.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { $('draft').value = c.textContent + '\n\nBest,\nAndrea'; }));
+    d.querySelectorAll('.act').forEach(b => b.addEventListener('click', () => act(b.dataset.a)));
+  }
+  let tt;
+  function toast(msg){
+    $('toastMsg').textContent = msg; $('toast').classList.add('show');
+    clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 4000);
+  }
+  function act(kind){
+    const m = visible()[sel]; if (!m) return;
+    if (kind === 'send' || kind === 'reply') {
+      const dr = $('draft');
+      if (dr && !dr.value.trim()) { dr.value = (m.sug[0] || 'Thanks, noted.') + '\n\nBest,\nAndrea'; dr.focus(); return; }
+    }
+    const idx = mail.indexOf(m); last = {m, idx}; mail.splice(idx, 1); handled++;
+    const msg = {send:'Reply sent (demo)', reply:'Reply sent (demo)', archive:'Archived', snooze:'Snoozed until 16:00', delegate:'Delegated to Bea Santos'}[kind];
+    renderList(); toast(`${msg}: ${m.subj.slice(0, 38)}${m.subj.length > 38 ? '…' : ''}`);
+  }
+  function undo(){
+    if (!last) return; mail.splice(last.idx, 0, last.m); handled--; last = null;
+    renderList(); $('toast').classList.remove('show');
+  }
+  $('undoBtn').addEventListener('click', undo);
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setFilter(t.dataset.f)));
+  function setFilter(f){ filter = f; sel = 0; document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.f === f)); renderList(); }
+  $('search').addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); sel = 0; renderList(); });
+
+  // calendar
+  const H0 = 8, H1 = 18;
+  $('hours').innerHTML = Array.from({length: H1 - H0 + 1}, (_, i) => `<span>${String(H0 + i).padStart(2, '0')}:00</span>`).join('');
+  const EV = [
+    [8.5, .5, 'Inbox sweep', 'Assistant', 'b'],
+    [10, 1, 'Renewal call · Tanglaw Foods', 'Zoom · Andrea, Rafael', 't', 'zoom'],
+    [11.5, 1.5, 'Record podcast Ep. 49', 'Studio B · moved?', 'a'],
+    [13, 1, 'Lunch, held', 'No meetings', 'b'],
+    [14, .75, 'Pick Ep. 48 thumbnail', 'Mark, Andrea', 't', 'slack'],
+    [15.5, .5, 'Investor update draft due', 'Notion doc', 'r', 'notion'],
+    [17, .5, 'Daily wrap', 'Assistant, Andrea', 'b', 'cal']
+  ];
+  const fmtH = h => `${Math.floor(h)}:${h % 1 ? String(Math.round(h % 1 * 60)).padStart(2, '0') : '00'}`;
+  $('lanes').innerHTML = EV.map(e => `<div class="ev ${e[4]}" style="top:${(e[0] - H0) * 56 + 2}px;height:${e[1] * 56 - 4}px">${e[5] ? `<img src="${ICON[e[5]]}" alt="" width="14" height="14">` : ''}<div><b>${e[2]}</b><span>${fmtH(e[0])}–${fmtH(e[0] + e[1])} · ${e[3]}</span></div></div>`).join('');
+  let h = now.getHours() + now.getMinutes() / 60, demo = false;
+  if (h < H0 || h > H1) { h = 11.08; demo = true; }
+  const line = document.createElement('div'); line.className = 'now'; line.style.top = (h - H0) * 56 + 'px';
+  line.innerHTML = `<span>${demo ? 'sample' : 'now'} ${fmtH(Math.round(h * 4) / 4)}</span>`;
+  $('lanes').appendChild(line);
+  $('cal').scrollTop = Math.max(0, (h - H0 - 1.5) * 56);
+
+  // content queue
+  const Q = [
+    ['youtube','YouTube','Ep. 48: How we hire remote assistants','Mark T.','Thu 18:00','sched'],
+    ['tiktok','TikTok','Three inbox rules in 30 seconds','Bea S.','Fri 12:00','draft'],
+    ['instagram','Instagram','Q4 numbers carousel, 6 slides','Bea S.','Fri 19:00','sched'],
+    ['linkedin','LinkedIn','We are hiring a video editor','Andrea V.','Mon 09:00','posted'],
+    ['youtube','YouTube','Short: the 15-minute calendar audit','Mark T.','Sat 10:00','draft']
+  ];
+  const ST = {sched:'Scheduled', draft:'Needs approval', posted:'Posted'};
+  function renderQ(){
+    $('queue').innerHTML = Q.map((r, i) => `<tr><td><span class="ttl"><span class="src"><img src="icons/${r[0]}.svg" alt="${r[1]}" width="16" height="16"></span><b>${r[2]}</b></span></td>
+      <td class="mono">${r[3]}</td><td class="mono">${r[4]}</td><td><span class="st ${r[5]}">${ST[r[5]]}</span></td>
+      <td>${r[5] === 'draft' ? `<button class="mini" data-q="${i}" type="button">Approve</button>` : ''}</td></tr>`).join('');
+    $('queue').querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { Q[b.dataset.q][5] = 'sched'; renderQ(); toast('Approved and scheduled: ' + Q[b.dataset.q][2]); }));
+    const n = Q.filter(r => r[5] !== 'draft').length + 4; $('kPosts').textContent = n; $('kPostsD').textContent = '+' + (n - 5);
+  }
+
+  // help modal
+  $('helpKeys').innerHTML = document.querySelector('.keys').innerHTML + '<div class="key"><span>Filter: all, needs reply, FYI</span><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></div>';
+  let lastFocus = null;
+  function openHelp(){ lastFocus = document.activeElement; $('help').classList.add('open'); $('help').querySelector('.box').setAttribute('tabindex', '-1'); $('help').querySelector('.box').focus(); }
+  function closeHelp(){ $('help').classList.remove('open'); if (lastFocus) lastFocus.focus(); }
+  $('helpBtn').addEventListener('click', openHelp);
+  $('help').addEventListener('click', e => { if (e.target === $('help')) closeHelp(); });
+
+  // keyboard
+  let gPending = false, gTimer;
+  const jump = id => { $(id).scrollIntoView({block:'start'}); setCurrent('#' + id); };
+  document.addEventListener('keydown', e => {
+    if ($('help').classList.contains('open')) { if (e.key === 'Escape') closeHelp(); return; }
+    const typing = /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+    if (e.key === 'Escape' && typing) { if (document.activeElement === $('search')) { $('search').value = ''; q = ''; renderList(); } document.activeElement.blur(); return; }
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (gPending) { gPending = false; clearTimeout(gTimer); if (k === 'c') jump('calPanel'); else if (k === 'q') jump('queuePanel'); else if (k === 'k') jump('kpis'); else if (k === 'i') jump('inboxPanel'); return; }
+    const v = visible();
+    switch (k) {
+      case 'j': case 'arrowdown': sel = Math.min(sel + 1, v.length - 1); renderList(); e.preventDefault(); break;
+      case 'k': case 'arrowup': sel = Math.max(sel - 1, 0); renderList(); e.preventDefault(); break;
+      case 'e': act('archive'); break;
+      case 's': act('snooze'); break;
+      case 'd': act('delegate'); break;
+      case 'r': { const dr = $('draft'); if (dr) { if (!dr.value.trim()) dr.value = (v[sel].sug[0] || '') + '\n\nBest,\nAndrea'; dr.focus(); e.preventDefault(); } break; }
+      case 'z': undo(); break;
+      case '/': $('search').focus(); e.preventDefault(); break;
+      case '?': openHelp(); break;
+      case '1': setFilter('all'); break;
+      case '2': setFilter('reply'); break;
+      case '3': setFilter('fyi'); break;
+      case 'g': gPending = true; gTimer = setTimeout(() => gPending = false, 900); break;
+    }
+  });
+  // Ctrl/Cmd+Enter sends from the draft
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && document.activeElement.id === 'draft') { act('send'); } });
+
+  // nav current state
+  function setCurrent(hash){ document.querySelectorAll('.snav a, .tabbar a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === hash)); }
+  document.querySelectorAll('.snav a, .tabbar a').forEach(a => a.addEventListener('click', () => setCurrent(a.getAttribute('href'))));
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) setCurrent('#' + en.target.id); }), {rootMargin:'-45% 0px -50% 0px'});
+  ['inboxPanel','calPanel','queuePanel','kpis'].forEach(id => io.observe($(id)));
+
+  renderList(); renderQ();
+})();
+</script>
+</body>
+</html>
