@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client demo pack · Paulo Gascon</title>
+<meta name="description" content="Four client website demos by Paulo Gascon: an automation agency, a cafe and bistro, a dental clinic and an executive assistant dashboard.">
+<meta name="theme-color" content="#f1f0ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23121212'/%3E%3Ctext x='16' y='22' font-family='Segoe UI,Arial' font-weight='700' font-size='15' fill='%23f1f0ec' text-anchor='middle'%3EPG%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#f1f0ec;--card:#fff;--ink:#121212;--ink-2:#45443f;--muted:#76746d;--line:#dddbd3;--ease-out:cubic-bezier(.23,1,.32,1);
+  --ui:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --disp:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.wrap{width:min(1200px,100% - 2*clamp(20px,4vw,48px));margin-inline:auto}
+header{padding:clamp(48px,7vw,96px) 0 clamp(32px,4vw,48px)}
+.by{font:600 13px var(--ui);color:var(--muted);letter-spacing:.02em}
+h1{font:650 clamp(40px,6vw,80px)/1 var(--disp);letter-spacing:-.03em;margin:14px 0 18px;max-width:14ch}
+.lede{font-size:clamp(17px,1.5vw,20px);color:var(--ink-2);max-width:58ch;margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding-bottom:64px}
+.demo{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none;transition:transform 240ms var(--ease-out),box-shadow 240ms var(--ease-out)}
+.demo:active{transform:scale(.99)}
+.shot{aspect-ratio:16/10;overflow:hidden;background:#e6e4dd;border-bottom:1px solid var(--line)}
+.shot img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform 600ms var(--ease-out)}
+@media (hover:hover){.demo:hover{transform:translateY(-2px);box-shadow:0 24px 48px -28px rgba(0,0,0,.35)}.demo:hover .shot img{transform:scale(1.025)}.demo:hover .go .arr{transform:translateX(3px)}}
+.info{padding:22px 24px 24px;display:grid;gap:10px;flex:1}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.num{font:600 13px "Cascadia Code",Consolas,monospace;color:var(--muted)}
+.sw{display:flex;gap:4px}
+.sw i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.08)}
+h2{font:650 26px/1.15 var(--disp);letter-spacing:-.015em;margin:0}
+.info p{margin:0;color:var(--ink-2);font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;padding:0;list-style:none}
+.tags li{font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--ink-2);border:1px solid var(--line)}
+.go{margin-top:auto;padding-top:8px;font-weight:650;display:flex;align-items:center;gap:8px}
+.go .arr{transition:transform 200ms var(--ease-out)}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+[data-enter]>*{animation:up 700ms var(--ease-out) both}
+[data-enter]>*:nth-child(2){animation-delay:80ms}[data-enter]>*:nth-child(3){animation-delay:140ms}[data-enter]>*:nth-child(4){animation-delay:190ms}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <p class="by">Paulo Gascon · Web design and automation</p>
+  <h1>Client demo pack</h1>
+  <p class="lede">Four working sites for four kinds of client. Each one has its own colours, type and layout, and the interactive parts work: the calculator, the menu filters, the booking pickers and the keyboard shortcuts. The businesses are fictional.</p>
+</header>
+
+<main class="wrap grid" data-enter>
+  <a class="demo" href="automation/">
+    <div class="shot"><img src="previews/automation.jpg" alt="Penmoor automation agency homepage with a live workflow run" width="1200" height="750"></div>
+    <div class="info">
+      <div class="top"><span class="num">01 · B2B service</span><span class="sw" aria-hidden="true"><i style="background:#f3f0e8"></i><i style="background:#16181d"></i><i style="background:#e5482d"></i><i style="background:#0f5c5a"></i></span></div>
+      <h2>Penmoor, workflow automation studio</h2>
+      <p>Landing page for an agency that automates back-office work, with a live workflow run, a savings calculator and three price tiers.</p>
+      <ul class="tags"><li>Savings calculator</li><li>Pricing tiers</li><li>Workflow diagrams</li><li>Real tool icons</li></ul>
+      <span class="go">Open the demo <span class="arr" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+  <a class="demo" href="cafe/">
+    <div class="shot"><img src="previews/cafe.jpg" alt="Casa Tablea cafe homepage with a tray of coffees on the bar" width="1200" height="750"></div>
+    <div class="info">
+      <div class="top"><span class="num">02 · Cafe and bistro</span><span class="sw" aria-hidden="true"><i style="background:#f4ede2"></i><i style="background:#2a1d16"></i><i style="background:#a8462a"></i><i style="background:#5f6b4a"></i></span></div>
+      <h2>Casa Tablea, coffee bar and bistro</h2>
+      <p>Photo-led site for a Bacolod cafe: a filtered menu, hours, the roastery and a table booking with day, party size and times.</p>
+      <ul class="tags"><li>Menu filters</li><li>Table booking</li><li>Editorial serif</li><li>Phone action bar</li></ul>
+      <span class="go">Open the demo <span class="arr" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+  <a class="demo" href="dental/">
+    <div class="shot"><img src="previews/dental.jpg" alt="Malinaw Dental homepage with the next open check-up time" width="1200" height="750"></div>
+    <div class="info">
+      <div class="top"><span class="num">03 · Clinic</span><span class="sw" aria-hidden="true"><i style="background:#f6f7f4"></i><i style="background:#173a33"></i><i style="background:#e2efe9"></i><i style="background:#d9804f"></i></span></div>
+      <h2>Malinaw Dental, family and aesthetic clinic</h2>
+      <p>A calm clinic site with treatment prices, four dentist profiles and an appointment picker that knows each dentist's days.</p>
+      <ul class="tags"><li>Time-slot picker</li><li>Doctor profiles</li><li>Treatment cards</li><li>Accessible forms</li></ul>
+      <span class="go">Open the demo <span class="arr" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+  <a class="demo" href="helm/">
+    <div class="shot"><img src="previews/helm.jpg" alt="Helm dark glass dashboard with inbox triage, calendar and content queue" width="1200" height="750"></div>
+    <div class="info">
+      <div class="top"><span class="num">04 · Assistant dashboard</span><span class="sw" aria-hidden="true"><i style="background:#070a0f"></i><i style="background:#5eead4"></i><i style="background:#fbbf24"></i><i style="background:#7dd3fc"></i></span></div>
+      <h2>Helm, an ops desk for executive assistants</h2>
+      <p>Dark glass command center: triage the inbox with J, K, E and R, see today's calendar, approve posts and track the week.</p>
+      <ul class="tags"><li>Keyboard shortcuts</li><li>Inbox triage</li><li>Calendar queue</li><li>KPI widgets</li></ul>
+      <span class="go">Open the demo <span class="arr" aria-hidden="true">→</span></span>
+    </div>
+  </a>
+</main>
+
+<footer>
+  <div class="wrap"><span>Built by Paulo Gascon, December 2026. Static HTML, CSS and JavaScript; works offline.</span><span>Photographs via Wikimedia Commons, credited on each site.</span></div>
+</footer>
+</body>
+</html>
