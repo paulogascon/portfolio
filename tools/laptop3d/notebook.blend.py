@@ -16,15 +16,14 @@ ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT, FAST = ARGS[0], "--fast" in ARGS
 
 W, D = 35.4, 26.9
-T_FRONT, T_REAR = 1.17, 1.72
-LID_T = 0.58
-AXIS_Z, AXIS_H = 2.3, 0.28
-LID_Z0, LID_Z1 = 0.5, D - AXIS_Z
+AXIS_Z, AXIS_H = 2.8, 0.46               # the lid ends in a half round, and turns around its middle
+LID_R = 0.38
+LID_Z1 = D - AXIS_Z
 SCR_W, SCR_H = 34.46, 21.54
-SCR_Z0 = LID_Z0 + 1.82
+SCR_Z0 = 1.76
 HW = W / 2
 HINGE_W = 3.95
-HINGE_X = HW - 1.6 - HINGE_W / 2
+HINGE_X = HW - 1.65 - HINGE_W / 2
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 SCENE = bpy.context.scene
@@ -38,7 +37,16 @@ def mat(name):
 
 
 def B(x, h, z): return Vector((x, -z, h))
-def thick(z): return T_REAR + (T_FRONT - T_REAR) * z / D
+
+
+def thick(z):
+    """Height of the body, measured from the official side photo."""
+    p = [(0, 1.64), (19.8, 1.50), (22.6, 1.40), (25.9, 1.17)]
+    for (a, ha), (b, hb) in zip(p, p[1:]):
+        if z <= b or b == p[-1][0]: return ha + (hb - ha) * (z - a) / (b - a)
+
+
+def ridge(z): return -0.72 + 0.15 * z / D     # the sharp line around the body: upright above, slanted below
 
 
 # ---------------------------------------------------------------- 2D outlines
@@ -157,10 +165,10 @@ def modify(ob, fn):
     return ob
 
 
-def cut(ob, cutter):
+def cut(ob, cutter, how="DIFFERENCE"):
     def go(o):
         m = o.modifiers.new("cut", "BOOLEAN")
-        m.operation, m.object, m.solver = "DIFFERENCE", cutter, "EXACT"
+        m.operation, m.object, m.solver = how, cutter, "EXACT"
         m.material_mode = "TRANSFER"
     modify(ob, go)
     bpy.data.objects.remove(cutter, do_unlink=True)
@@ -186,47 +194,58 @@ def soften(ob, width, segments=3, angle=32):
 
 
 # ================================================================ base
+def boss(bm, side, z0, z1, top, bottom, taper, out):
+    """Block that carries ports below the ridge."""
+    f = side_frame(side, 0)
+    rings = [[f(z0, top, d), f(z1, top, d), f(z1 - taper, bottom, d if d > 0 else d - out), f(z0 + taper, bottom, d if d > 0 else d - out)] for d in (-0.012, 1.3)]
+    loft(bm, rings)
+
+
 def build_shell():
-    N0, N1 = -8.0, 5.6                      # finger notch in the front edge
-    pts = outline([
-        (-HW + 1.5, 0, 0.5), (HW - 1.5, 0, 0.5), (HW, 2.1, 0.6), (HW, D, 0.95),
-        (N1 + 0.9, D), (N1, D), (N0, D), (N0 - 0.9, D), (-HW, D, 0.95), (-HW, 2.1, 0.6)])
+    """Flat faces and straight cuts, as on the real one: big cut corner at the back right, small one at the back left."""
+    N0, N1, S = -8.4, 4.5, 0.55             # finger notch in the front edge
+    def front(x, z, rad): return [(x, 22.6), (x, z, rad), (N1 + S, z), (N1, z), (N0, z), (N0 - S, z), (-x, z, rad), (-x, 22.6)]
+    top = outline([(-HW + .10, .49), (HW - 1.10, .49), (HW, 2.0)] + front(HW, D, .30) + [(-HW, .60)], 5)
+    mid = outline([(-HW + .43, 0), (HW - 1.46, 0), (HW, 2.0)] + front(HW, D, .30) + [(-HW, .46)], 5)
+    low = outline([(-HW + 1.56, .35), (HW - 1.98, .36), (HW - 1.19, 1.5)] + front(HW - 1.19, D - 1.0, .12) + [(-HW + 1.19, .82)], 5)
     notch = lambda p: p[1] > D - 0.01 and N0 - 0.1 < p[0] < N1 + 0.1
-    back = lambda z: max(0.0, 1 - z / 2.1)  # the back edge is taller, for the exhaust
-    edge = inset(pts, lambda p: 0.6 if notch(p) else 0.16)
     bm = bmesh.new()
     loft(bm, [
-        plan(edge, 0),
-        plan(pts, lambda p: -0.40 if notch(p) else -0.16),
-        plan(pts, lambda p: -thick(p[1]) * (0.64 + 0.18 * back(p[1]))),
-        plan(inset(pts, lambda p: 0.95 - 0.4 * back(p[1])), lambda p: -thick(p[1]))])
-    for z in (3.85, 5.75, 8.05, 9.85, 11.7, 13.75, 15.2):     # one port per wall panel, so every opening is cut cleanly
-        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=B(0, 0, z), plane_no=(0, 1, 0))
+        plan(inset(top, lambda p: 0.6 if notch(p) else 0.035), 0),
+        plan(top, lambda p: -0.40 if notch(p) else -0.035),
+        plan(mid, lambda p: ridge(p[1])),
+        plan(low, lambda p: -thick(p[1]))])
     shell = new_object("shell", bm, ["shell", "cavity"], 0)
+    for args in ((1, 3.84, 8.25, -.60, -1.02, .40, .03), (-1, 3.95, 5.98, -.60, -1.30, .20, .0)):
+        bm = bmesh.new(); boss(bm, *args)
+        cut(shell, new_object("boss", bm, ["shell", "cavity"], 0), "UNION")
+    bm = bmesh.new(); bm.from_mesh(shell.data)
+    for z in (3.75, 6.05, 8.4, 10.0, 11.65, 13.75, 15.2):     # one port per wall panel, so every opening is cut cleanly
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=B(0, 0, z), plane_no=(0, 1, 0))
+    bm.to_mesh(shell.data); bm.free()
 
     c = bmesh.new()
     # touchpad opening, and the fine line between keyboard deck and palm rest
-    slab(c, rrect(PAD[0], PAD[1], PAD[2], PAD[3], 0.3), -0.09, 0.2, mi=0)
-    for x0, x1 in ((-HW + 0.45, HW - 0.45),):
-        slab(c, rrect(x0, 15.83, x1, 15.87, 0.0199, 2), -0.035, 0.2, mi=0)
+    slab(c, rrect(PAD[0], PAD[1], PAD[2], PAD[3], 0.12), -0.09, 0.2, mi=0)
+    slab(c, rrect(-HW + .12, 15.83, HW - .12, 15.87, 0.0199, 2), -0.035, 0.2, mi=0)
     # exhaust: two rows of slanted openings
     for p in vents():
         prism(c, p, rear_frame, -0.5, 1.5, mi=1)
     # ports
-    for side, z, p, *_ in PORTS:
-        prism(c, p, side_frame(side, z), -0.5, 0.95, mi=1)
+    for side, z, y, p, *_ in PORTS:
+        prism(c, p, port_frame(side, z, y), -0.5, 0.95, mi=1)
     cut(shell, new_object("cutter", c, ["shell", "cavity"], 0))
-    soften(shell, 0.045, 2 if FAST else 3)
+    soften(shell, 0.032, 2)
     return shell
 
 
-PAD = (-8.45, 16.1, 4.5, 25.72)
+PAD = (-8.45, 16.1, 4.5, 26.15)
 
 
 def vents():
     """Two rows of long slots with small triangles between them, like a steel truss."""
     out, n, x0, x1 = [], 7, -HW + 2.3, HW - 2.3
-    (t0, b0), (t1, b1) = (-0.25, -0.68), (-0.87, -1.30)
+    (t0, b0), (t1, b1) = (-0.19, -0.55), (-0.88, -1.38)
     TRI, GAP, R = 0.30, 0.17, 0.035
     joints = [x0 + (x1 - x0) * i / n for i in range(1, n)]
     def slots(t, b, ends):
@@ -250,60 +269,53 @@ def vents():
     return out
 
 
-H0 = -0.6
+H0 = 0.0
+def port_frame(side, z, y): return lambda u, v, d: side_frame(side, z)(u, v + y, d)
 def oval(w, h, y=H0): return rrect(-w / 2, y - h / 2, w / 2, y + h / 2, h / 2, 8)
 def slot(w, h, y=H0, r=0.05): return rrect(-w / 2, y - h / 2, w / 2, y + h / 2, r, 3)
 def hdmi(w, h, y=H0): return outline([(-w / 2, y + h / 2, .04), (w / 2, y + h / 2, .04), (w / 2, y - .02, .04), (w / 2 - .22, y - h / 2, .04), (-w / 2 + .22, y - h / 2, .04), (-w / 2, y - .02, .04)], 3)
 def round_(r, y=H0, n=28): return [(r * math.cos(i / n * 2 * math.pi), y + r * math.sin(i / n * 2 * math.pi)) for i in range(n)]
 
 
-# side, distance from the back, opening, kind
+# side, distance from the back, height of the middle, opening, kind
+LAN = [(-.585, -.33), (.585, -.33), (.585, .28), (.29, .28), (.29, .50), (-.29, .50), (-.29, .28), (-.585, .28)]
 PORTS = [
-    (-1, 2.95, slot(0.74, 0.62, H0, 0.07), "power"),
-    (-1, 4.75, slot(1.30, 0.80, -0.62), "lan"),
-    (-1, 6.95, hdmi(1.56, 0.56), "hdmi"),
-    (-1, 9.05, oval(0.94, 0.36), "c"),
-    (-1, 10.65, oval(0.94, 0.36), "c"),
-    (-1, 12.70, slot(1.42, 0.62), "a"),
-    (-1, 14.40, round_(0.24), "jack"),
-    (1, 4.20, slot(1.42, 0.62), "a"),
-    (1, 6.50, slot(1.42, 0.62), "a"),
+    (-1, 2.95, -.36, slot(0.78, 0.44, 0, 0.06), "power"),
+    (-1, 4.97, -.74, LAN, "lan"),
+    (-1, 6.85, -.38, hdmi(1.46, 0.46), "hdmi"),
+    (-1, 9.20, -.35, oval(0.94, 0.33), "c"),
+    (-1, 10.75, -.35, oval(0.94, 0.33), "c"),
+    (-1, 12.70, -.35, slot(1.30, 0.48), "a"),
+    (-1, 14.40, -.34, round_(0.20), "jack"),
+    (1, 4.82, -.56, slot(1.30, 0.48), "a"),
+    (1, 7.22, -.56, slot(1.30, 0.48), "a"),
 ]
 
 
 def build_ports():
     metal, dark, gold = bmesh.new(), bmesh.new(), bmesh.new()
-    for side, z, p, kind in PORTS:
-        f = side_frame(side, z)
+    for side, z, y, p, kind in PORTS:
+        f = port_frame(side, z, y)
         if kind in ("a", "c", "hdmi"):
-            tube(metal, inset(p, 0.015), inset(p, 0.055), f, 0.07, 0.9, 0.012)
+            tube(metal, inset(p, 0.015), inset(p, 0.05), f, 0.07, 0.9, 0.012)
         if kind == "a":
-            prism(dark, slot(1.06, 0.19, H0 + 0.1, 0.02), f, 0.16, 0.9)
-            for k in range(4): prism(gold, slot(0.11, 0.02, H0 - 0.005, 0.004), lambda u, v, d, k=k: f(u - 0.39 + k * 0.26, v, d), 0.2, 0.7)
+            prism(dark, slot(1.02, 0.15, 0.08, 0.02), f, 0.16, 0.9)
+            for k in range(4): prism(gold, slot(0.11, 0.02, -0.005, 0.004), lambda u, v, d, k=k: f(u - 0.39 + k * 0.26, v, d), 0.2, 0.7)
         elif kind == "c":
-            prism(dark, oval(0.62, 0.11), f, 0.14, 0.9)
-            for k in range(8): prism(gold, slot(0.035, 0.015, H0 + 0.062, 0.003), lambda u, v, d, k=k: f(u - 0.21 + k * 0.06, v, d), 0.17, 0.6)
+            prism(dark, oval(0.62, 0.10), f, 0.14, 0.9)
+            for k in range(8): prism(gold, slot(0.035, 0.015, 0.056, 0.003), lambda u, v, d, k=k: f(u - 0.21 + k * 0.06, v, d), 0.17, 0.6)
         elif kind == "hdmi":
-            prism(dark, slot(1.1, 0.13, H0 + 0.02, 0.03), f, 0.18, 0.9)
+            prism(dark, slot(1.04, 0.11, 0.02, 0.03), f, 0.18, 0.9)
         elif kind == "lan":
-            for k in range(8): prism(gold, slot(0.04, 0.2, -0.40, 0.005), lambda u, v, d, k=k: f(u - 0.35 + k * 0.1, v, d), 0.3, 0.8)
-            prism(dark, slot(1.16, 0.05, -0.965, 0.01), f, 0.03, 0.75)      # drop-down jaw
-            tube(metal, inset(slot(1.30, 0.80, -0.62), 0.02), inset(slot(1.30, 0.80, -0.62), 0.05), f, 0.16, 0.9, 0.01)
+            for k in range(8): prism(gold, slot(0.04, 0.16, -0.22, 0.005), lambda u, v, d, k=k: f(u - 0.35 + k * 0.1, v, d), 0.3, 0.8)
+            prism(dark, slot(1.10, 0.05, -0.30, 0.01), f, 0.03, 0.75)      # drop-down jaw
         elif kind == "power":
-            q = slot(0.74, 0.62, H0, 0.07)
-            tube(dark, inset(q, 0.012), inset(q, 0.085), f, 0.05, 0.9, 0.012)
-            prism(metal, slot(0.10, 0.30, H0, 0.04), f, 0.18, 0.9)
+            tube(dark, inset(p, 0.012), inset(p, 0.07), f, 0.05, 0.9, 0.012)
+            prism(metal, slot(0.34, 0.09, 0, 0.03), f, 0.18, 0.9)
         elif kind == "jack":
-            tube(metal, round_(0.235), round_(0.175), f, 0.02, 0.9, 0.015)
-        # thin bright rim around every opening
-        rim = p if kind not in ("jack",) else round_(0.24)
-        tube(metal, inset(rim, 0.004), inset(rim, 0.024), f, 0.028, 0.07, 0.006)
-    # the network port has a frame that reaches below the body
-    f, jaw = side_frame(-1, 4.75), bmesh.new()
-    U_ = [(-.86, -.30), (-.66, -.30), (-.66, -1.04), (.66, -1.04), (.66, -.30), (.86, -.30), (.86, -1.10), (.72, -1.26), (-.72, -1.26), (-.86, -1.10)]
-    prism(jaw, U_, f, -0.045, 0.3)
-    new_object("lan-jaw", jaw, "cover", 0)
-    soften(bpy.data.objects["lan-jaw"], 0.02, 2)
+            tube(metal, round_(0.195), round_(0.15), f, 0.02, 0.9, 0.015)
+        if kind != "lan":                   # thin bright rim around every opening
+            tube(metal, inset(p, 0.004), inset(p, 0.022), f, 0.028, 0.07, 0.006)
     new_object("port-metal", metal, "port")
     new_object("port-dark", dark, "tongue")
     new_object("port-gold", gold, "gold")
@@ -323,9 +335,9 @@ def lettering(text, size, place, name, material, depth=0.0):
 
 def build_base_details():
     # small printed labels beside the ports
-    for i, (side, z, text) in enumerate(((-1, 8.12, "HDMI"), (-1, 9.85, "SS"), (-1, 11.45, "SS"), (-1, 13.78, "SS"), (1, 5.35, "SS"), (1, 7.65, "SS"))):
+    for i, (side, z, y, text) in enumerate(((-1, 8.02, -.36, "HDMI"), (-1, 9.97, -.35, "SS"), (-1, 11.53, -.35, "SS"), (-1, 13.78, -.35, "SS"), (1, 6.02, -.50, "SS"))):
         f = side_frame(side, z)
-        lettering(text, 0.2, lambda u, v, d, f=f, side=side: f(-u * side, v + H0 + .02, -0.004), f"label{i}", "ink")
+        lettering(text, 0.17, lambda u, v, d, f=f, side=side, y=y: f(-u * side, v + y, -0.018 if side > 0 else -0.004), f"label{i}", "ink")
     # touchpad, flush with the deck, with a softly rounded edge
     bm = bmesh.new()
     slab(bm, rrect(PAD[0] + 0.045, PAD[1] + 0.045, PAD[2] - 0.045, PAD[3] - 0.045, 0.26), -0.085, -0.012, 0.03, 3)
@@ -336,64 +348,72 @@ def build_base_details():
     n = 96 if FAST else 168
     for i in range(n):
         x = -HW + 2.2 + (W - 4.4) * i / (n - 1)
-        loft(bm, [[B(x + s * 0.028, h, d) for s, h in ((-1, -0.2), (1, -0.2), (1, -1.36), (-1, -1.36))] for d in (0.26, 0.95)], close=(True, False))
+        loft(bm, [[B(x + s * 0.028, h, d) for s, h in ((-1, -0.12), (1, -0.12), (1, -1.44), (-1, -1.44))] for d in (0.48, 1.1)], close=(True, False))
     new_object("fins", bm, "fin", 0)
 
-    # underside: rubber feet, screws and air intakes
+    # underside, measured from the official photo (x and y in its pixels)
+    P = lambda *q: [((960 - a) * .04475, (b - 143) * .0446) for a, b in q]
     bm = bmesh.new()
-    foot = lambda x0, z0, x1, z1: slab(bm, rrect(x0, z0, x1, z1, 0.3), -thick((z0 + z1) / 2) - 0.2, -thick((z0 + z1) / 2) + 0.1, 0.0)
-    foot(-13.2, 2.7, 13.2, 3.5)
-    for s in (-1, 1):                       # front feet slope down to the desk
-        p = rrect(min(s * (HW - 1.3), s * (HW - 3.9)), D - 1.95, max(s * (HW - 1.3), s * (HW - 3.9)), D - 1.0, 0.25)
-        t = -thick(D - 1.5)
-        loft(bm, [plan(inset(p, 0.22), t - 0.3), plan(inset(p, 0.17), t - 0.3), plan(p, t + 0.06)])
-    p = outline([(-5.4, D - 4.2, .3), (6.0, D - 4.2, .3), (5.2, D - 0.93, .1), (-4.6, D - 0.93, .1)])
-    loft(bm, [plan(inset(p, 0.12), -thick(D) - 0.13), plan(p, -thick(D) - 0.03), plan(p, -thick(D) + 0.1)])
-    new_object("feet", bm, "rubber")
+    def under(p, z, deep, cut_=.12, up=.25):
+        h = -thick(z)
+        loft(bm, [plan(inset(p, cut_), h - deep), plan(p, h - deep + cut_ * .8), plan(p, h + up)])
+    under(P((604, 214), (640, 168), (674, 168), (606, 262)), 3, .40, .14)
+    under(P((1316, 262), (1248, 168), (1282, 168), (1318, 214)), 3, .40, .14)
+    for side in (-1, 1):                    # front feet slope down to the desk
+        p = [((960 - a) * .04475 * side, (b - 143) * .0446) for a, b in ((597, 657), (628, 688), (597, 720))]
+        loft(bm, [[B(x, -1.56, z) for x, z in inset(p, .20)], [B(x, -1.46, z) for x, z in p], [B(x, -1.05, z) for x, z in p]])
+    under(P((823, 703), (1097, 703), (1070, 713), (850, 713)), 25.2, .16, .05)
+    for a, b in ((961, 366), (715, 366), (1203, 366), (634, 434), (844, 434)):
+        under(P((a - 9, b - 4), (a + 9, b - 4), (a + 9, b + 4), (a - 9, b + 4)), 10, .22, .05)
+    new_object("feet", bm, "rubber", 30)
+    bm = bmesh.new()                        # raised cooling panel
+    p = P((600, 262), (668, 168), (1250, 168), (1321, 262), (1321, 487), (1263, 568), (1098, 568), (1010, 447), (600, 447))
+    loft(bm, [plan(inset(p, .16), -1.69), plan(p, -1.55), plan(p, -1.3)])
+    new_object("panel", bm, "cover", 30)
     bm = bmesh.new()
-    for r in range(11):
-        for i in range(44):
-            if 19 <= i <= 24: continue
-            x, z = -14.6 + i * 0.68 + (r % 2) * 0.34, 5.2 + r * 0.62
-            q = rrect(x - 0.22, z - 0.09, x + 0.22, z + 0.09, 0.085, 2)
-            bm.faces.new([bm.verts.new(B(a, -thick(b) - 0.006, b)) for a, b in q])
-    new_object("intakes", bm, "black", 0)
+    under(P((1023, 446), (1049, 446), (1036, 465)), 13.8, .30, .05)
+    new_object("accent", bm, "accent", 30)
+    # on the slanted side walls: speaker slits and screws
+    bm = bmesh.new()
+    def slope(side, z, t, off=.006):
+        a, b, g = ridge(z), -thick(z), 1.19
+        k = math.hypot(a - b, g)
+        return B(side * (HW - g * t + off * (a - b) / k), a + (b - a) * t - off * g / k, z)
+    for side in (-1, 1):
+        for i in range(8):
+            z = 21.9 - i * .40
+            bm.faces.new([bm.verts.new(slope(side, z - u, t)) for u, t in ((0, .84), (.07, .84), (.85, .46), (.78, .46))])
+        for z in (25.35, 12.35, 3.0 if side > 0 else 2.2):
+            bm.faces.new([bm.verts.new(slope(side, z + .2 * math.cos(g), .5 + .14 * math.sin(g))) for g in [i / 20 * 2 * math.pi for i in range(20)]])
+    new_object("slits", bm, "black", 0)
 
-    # power button
+    # power button: a long hexagon
     bm = bmesh.new()
-    slab(bm, rrect(HW - 3.0, 3.95, HW - 1.2, 4.75, 0.39, 8), -0.02, 0.075, 0.035, 3)
+    cx, cz = HW - 1.95, 4.3
+    q = outline([(cx - .95, cz, .08), (cx - .62, cz - .36, .08), (cx + .62, cz - .36, .08), (cx + .95, cz, .08), (cx + .62, cz + .36, .08), (cx - .62, cz + .36, .08)], 3)
+    slab(bm, q, -0.02, 0.06, 0.03, 3)
     new_object("power", bm, "button")
 
     # status lights on the ledge behind the lid
     bm = bmesh.new()
-    for x, z, l, g in ((-.27, .70, .24, .8), (.27, 1.06, .24, .8), (.10, .74, .09, -.8), (-.10, 1.02, .09, -.8)):
+    for x, z, l, g in ((-.27, 1.00, .24, .8), (.27, 1.36, .24, .8), (.10, 1.04, .09, -.8), (-.10, 1.32, .09, -.8)):
         q = [(x + a * math.cos(g) - b * math.sin(g), z + a * math.sin(g) + b * math.cos(g)) for a, b in rrect(-l / 2, -.025, l / 2, .025, .024, 3)]
         slab(bm, q, -0.01, 0.008)
     new_object("leds", bm, "led")
 
-    # hinge barrels with stepped ends, and the thinner bar between them
+    # hinge covers: upright at the front and back, round on top, as high as the lid
     bm = bmesh.new()
-    def barrel(x0, x1, r, dz=0.0, dh=0.0, n=32):
-        prof = [(x0, r * 0.72), (x0, r - 0.06), (x0 + 0.06, r), (x1 - 0.06, r), (x1, r - 0.06), (x1, r * 0.72)]
-        loft(bm, [[B(x, AXIS_H + dh + q * math.sin(i / n * 2 * math.pi), AXIS_Z + dz + q * math.cos(i / n * 2 * math.pi)) for i in range(n)] for x, q in prof])
-    for s in (-1, 1):
-        barrel(s * HINGE_X - HINGE_W / 2, s * HINGE_X + HINGE_W / 2, 0.47)
-        barrel(s * HINGE_X - HINGE_W / 2 - 0.16, s * HINGE_X + HINGE_W / 2 + 0.16, 0.24)
-    barrel(-HINGE_X + HINGE_W / 2 + 0.1, HINGE_X - HINGE_W / 2 - 0.1, 0.42)
-    new_object("barrels", bm, "hinge")
-    bm = bmesh.new()
-    prof, rad = [(1.28, -0.05), (1.34, 0.02), (1.60, 0.16)], 0.53
-    for i in range(15):
-        g = math.radians(150 - i * 11.5)
+    rad = LID_R + .005
+    prof = [(AXIS_Z - rad, -0.05)]
+    for i in range(17):
+        g = math.pi * (1 - i / 16)
         prof.append((AXIS_Z + rad * math.cos(g), AXIS_H + rad * math.sin(g)))
-    prof += [(AXIS_Z + rad, -0.05)]
+    prof.append((AXIS_Z + rad, -0.05))
     for s in (-1, 1):
-        c = s * HINGE_X
-        mz, mh = 2.2, 0.1
-        ring = lambda x, k: [B(x, mh + (h - mh) * k, mz + (z - mz) * k) for z, h in prof]
-        e = HINGE_W / 2 - .02
-        loft(bm, [ring(c - e, .90), ring(c - e + .03, .97), ring(c - e + .09, 1), ring(c + e - .09, 1), ring(c + e - .03, .97), ring(c + e, .90)])
-    new_object("hinge-covers", bm, "cover", 40)
+        c, e = s * HINGE_X, HINGE_W / 2
+        ring = lambda x, k: [B(x, AXIS_H + (h - AXIS_H) * k if h > 0 else h, AXIS_Z + (z - AXIS_Z) * k) for z, h in prof]
+        loft(bm, [ring(c - e, .93), ring(c - e + .03, 1), ring(c + e - .03, 1), ring(c + e, .93)])
+    new_object("hinge-covers", bm, "cover", 30)
 
 
 # ================================================================ keyboard
@@ -443,31 +463,41 @@ def build_keys():
 
 
 # ================================================================ lid (lying closed, hinge axis at the origin)
+def lid_top(z): return LID_R - .19 * max(0, z) / LID_Z1      # the lid is thinner at the front
+
+
 def build_lid():
     L = lambda p, h: [B(x, h, z) for x, z in p]
-    hw, y0 = HW - 0.08, 0.05 - AXIS_H
-    y1 = y0 + LID_T
-    pts = rrect(-hw, LID_Z0, hw, LID_Z1, 0.75, 10)
+    hw, y0 = HW - 0.12, -LID_R
+    # the outline seen from the side: half round at the hinge, straight cuts at the front
+    side = [(LID_R * math.cos(g), LID_R * math.sin(g)) for g in [-math.pi / 2 - math.pi * i / 16 for i in range(17)]]
+    f = LID_Z1
+    side += [(f - .10, lid_top(f)), (f, lid_top(f) - .09), (f, y0 + .16), (f - .13, y0)]
+    R, sections = .26, []                    # corner radius seen from above
+    for off in (0, .03, .06, .10, .16, .26):
+        dz = R - math.sqrt(max(0, R * R - (R - off) ** 2))
+        q = inset(side, lambda p: max(0, .10 - off) * (1.5 if p[1] < 0 else .9)) if off < .10 else side
+        sections.append((hw - off, [(z - (dz if z > f - .5 else 0), h) for z, h in q]))
     bm = bmesh.new()
-    loft(bm, [L(inset(pts, .17), y1), L(inset(pts, .03), y1 - .10), L(pts, y1 - .17), L(pts, y0 + .10), L(inset(pts, .09), y0)])
+    loft(bm, [[B(-x, h, z) for z, h in q] for x, q in sections] + [[B(x, h, z) for z, h in q] for x, q in reversed(sections)])
     lid = new_object("lid", bm, ["lid", "bezel", "lidEdge"], 0)
     c = bmesh.new()
-    for s in (-1, 1):       # room for the hinges
-        slab(c, rrect(s * HINGE_X - HINGE_W / 2 - .06, LID_Z0 - 1, s * HINGE_X + HINGE_W / 2 + .06, LID_Z0 + .44, .05, 2), y0 - .5, y1 + .5, mi=2)
-    slab(c, rrect(-SCR_W / 2 - .03, SCR_Z0 - .03, SCR_W / 2 + .03, SCR_Z0 + SCR_H + .03, .12, 4), y0 - .4, y0 + .045, mi=1)
+    for s in (-1, 1):       # open slot around the hinges: you can see through it
+        slab(c, rrect(s * HINGE_X - HINGE_W / 2 - .05, -1, s * HINGE_X + HINGE_W / 2 + .05, .60, .05, 2), y0 - .5, LID_R + .5, mi=1)
+    slab(c, rrect(-SCR_W / 2 - .03, SCR_Z0 - .03, SCR_W / 2 + .03, SCR_Z0 + SCR_H + .03, .08, 4), y0 - .4, y0 + .045, mi=1)
     cut(lid, new_object("cutter", c, ["lid", "bezel", "lidEdge"], 0))
     for p in lid.data.polygons:      # screen side is black plastic, the rim is bare metal
         n, h = p.normal, p.center.z
         if p.material_index == 0:
-            if n.z < -.7: p.material_index = 1
-            elif n.z < .3: p.material_index = 2
-    soften(lid, 0.035, 2 if FAST else 3)
+            if n.z < -.5: p.material_index = 1
+            elif n.z < .9 and (p.center.y < -.05 or abs(n.x) > .3): p.material_index = 2
+    soften(lid, 0.02, 2)
 
     bm = bmesh.new()                 # rubber bumpers and the camera bar
     def bump(x, z, w, d, up, r):
         p = rrect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, d / 2 - .002, 5)
         loft(bm, [L(p, y0 + .02), L(p, y0 - up + r), L(inset(p, r * .3), y0 - up + r * .3), L(inset(p, r), y0 - up)], close=(False, True))
-    for x in (-4.9, 4.9): bump(x, LID_Z0 + .62, 2.5, .2, .055, .03)
+    for x in (-4.42, 4.42): bump(x, .24, 2.5, .22, .04, .03)
     for x in (-11.5, 11.5): bump(x, LID_Z1 - .24, 2.5, .17, .055, .03)
     bump(0, LID_Z1 - .42, 4.2, .5, .022, .015)
     new_object("bumpers", bm, "rubber").data.name = "bumpers"
@@ -477,16 +507,8 @@ def build_lid():
         loft(bm, [ring(r, y0), ring(r, y0 - .03), ring(r * .8, y0 - .034), ring(r * .6, y0 - .028)], close=(False, True))
     new_object("lens", bm, "lens")
 
-    bm = bmesh.new(); st = bmesh.new()      # hinge arms and their bright strip
-    for s in (-1, 1):
-        a = rrect(s * HINGE_X - HINGE_W / 2, -.12, s * HINGE_X + HINGE_W / 2, LID_Z0 + .62, .1, 4)
-        loft(bm, [L(inset(a, .03), y0 - .06), L(a, y0 - .03), L(a, y1 - .40), L(inset(a, .05), y1 - .34)])
-        a = rrect(s * HINGE_X - HINGE_W / 2 + .04, LID_Z0 + .47, s * HINGE_X + HINGE_W / 2 - .04, LID_Z0 + .57, .045, 4)
-        loft(st, [L(a, y0 - .04), L(a, y0 - .075), L(inset(a, .015), y0 - .085)], close=(False, True))
-    new_object("hinge-arms", bm, "hinge")
-    new_object("hinge-strips", st, "strip")
-    build_logo(L, y0, y1)
-    return [o for o in SCENE.objects if o.name in ("lid", "bumpers", "lens", "hinge-arms", "hinge-strips", "logo", "owner", "bezel-name")]
+    build_logo(L, y0)
+    return [o for o in SCENE.objects if o.name in ("lid", "bumpers", "lens", "logo", "owner", "bezel-name")]
 
 
 def raised(bm, p, put, h, r):
@@ -513,7 +535,7 @@ def badge(name, shapes, place, height, cut):
     return new_object(name, bm, ["logo", "logoEdge"], 0)
 
 
-def build_logo(L, y0, y1):
+def build_logo(L, y0):
     """Measured from the official photos: reads along the lid's short side, emblem first."""
     emblem = [
         [(82, 67), (245, 163), (245, 491), (82, 395)], [(284, 188), (446, 285), (446, 712), (284, 615)],
@@ -529,7 +551,7 @@ def build_logo(L, y0, y1):
     u += 1.09
     shapes.append([(u, 0), (u, H), (u + .86, H), (u + .86, H - t * .92), (u + t, H - t * .92), (u + t, .76 - t * .5), (u + .74, .76 - t * .5), (u + .74, .42 - t * .28), (u + t, .42 - t * .28), (u + t, 0)])
     length = u + .86
-    badge("logo", [[p] for p in shapes], lambda a, b, h: B(-HW + 1.15 + b, y1 + h, LID_Z1 - 1.75 - length + a), 0.065, 0.03)
+    badge("logo", [[p] for p in shapes], lambda a, b, h: B(-HW + 1.15 + b, lid_top(LID_Z1 - 1.75 - length + a) + h, LID_Z1 - 1.75 - length + a), 0.065, 0.03)
 
     # the owner's name in the middle, in the same block letters as the logo. Upright when the lid is open.
     H, w, t, b, c = 2.1, 1.78, 0.52, 0.46, 0.27
@@ -545,8 +567,8 @@ def build_logo(L, y0, y1):
     u, parts = 0.0, []
     for wide, outlines in glyphs:
         parts.append([[(x + u, y) for x, y in o] for o in outlines]); u += wide + gap
-    mid = (LID_Z0 + LID_Z1) / 2 - H / 2
-    badge("owner", parts, lambda a, b, h: B(total / 2 - a, y1 + h, mid + b), 0.11, 0.045)
+    mid = (LID_Z1 - LID_R) / 2 - H / 2
+    badge("owner", parts, lambda a, b, h: B(total / 2 - a, lid_top(mid + b) + h, mid + b), 0.11, 0.045)
 
     # small name in the middle of the lower screen frame
     w, hh, bar = 0.52, 0.40, 0.095
@@ -559,7 +581,7 @@ def build_logo(L, y0, y1):
     letters.append([(u, hh), (u, 0), (u + w, 0), (u + w, hh), (u + w - bar, hh), (u + w - bar, bar), (u + bar, bar), (u + bar, hh)]); u += w + .09
     letters += S_(u); u += w
     bm = bmesh.new()
-    put = lambda p, h: L([(a - u / 2, LID_Z0 + .78 + b) for a, b in p], y0 - h)
+    put = lambda p, h: L([((a - u / 2) * 1.25, .70 + b * 1.25) for a, b in p], y0 - h)
     for p in letters: raised(bm, p, put, 0.018, 0.008)
     new_object("bezel-name", bm, "ink", 0)
 

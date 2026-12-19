@@ -18,11 +18,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /* ---------------- Measurements (cm), same as the Blender file ---------------- */
-const W = 35.4, D = 26.9, T_REAR = 1.72, LID_T = 0.58;
-const AXIS_Z = 2.3, AXIS_Y = 0.28;   // hinge axis: from the back edge / above the deck
-const LID_Z0 = 0.5, LID_Z1 = D - AXIS_Z;
-const SCR_W = 34.46, SCR_H = 21.54, SCR_Z0 = LID_Z0 + 1.82;
-const LID_Y0 = 0.05 - AXIS_Y, LID_Y1 = LID_Y0 + LID_T;   // screen side / outside
+const W = 35.4, D = 26.9, T_REAR = 1.64;
+const AXIS_Z = 2.8, LID_Z1 = D - AXIS_Z;   // hinge axis: from the back edge; the lid in front of it
+const SCR_W = 34.46, SCR_H = 21.54, SCR_Z0 = 1.76;
+const LID_Y0 = -0.38;   // screen side of the lid, from the axis
 const OPEN = 1.92;                   // about 110 degrees
 
 function mapUV(g, fn, name = 'uv') {
@@ -269,6 +268,7 @@ export async function createLaptop(canvas, opts) {
         gold: std(0xd9a75a, 1, 0.3),
         fin: std(0x4b4d52, 0.85, 0.42),
         led: new MeshBasicMaterial({ color: 0xfff1e8 }),
+        accent: std(0xe08a1e, 0, 0.6),
         cover: std(0x1b1c1e, 0.35, 0.5),
         logo: std(0x121214, 0.8, 0.3),      // raised, dark metal
         logoEdge: std(0x9b9ea4, 1, 0.22),   // its diamond-cut edge
