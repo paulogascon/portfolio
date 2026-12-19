@@ -54,6 +54,15 @@
 .va-samples .case-title { font-size: var(--step-1); }
 .va-links { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.35rem; }
 
+/* A finished client job, told without the client's name */
+.va-story { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--space-5) clamp(1.5rem, 1rem + 3vw, 4rem); margin-top: var(--space-5); padding: clamp(1.25rem, 1rem + 1.4vw, 2.25rem); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow); }
+.va-story .case-title { margin-top: 0.5rem; }
+.va-story-note { margin-top: 0.6rem; color: var(--muted); font-size: 0.92rem; }
+.va-story dl div { padding-block: 0.8rem; border-top: 1px solid var(--line); }
+.va-story dl div:first-child { padding-top: 0; border-top: 0; }
+.va-story dt { font-weight: 600; }
+.va-story dd { color: var(--muted); text-wrap: pretty; }
+
 /* ---------- Hours ---------- */
 .va-hours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(2rem, 1rem + 4vw, 5rem); }
 .va-hours-copy { display: grid; gap: var(--space-4); }
@@ -79,7 +88,7 @@
 
 /* ---------- Smaller screens ---------- */
 @media (max-width: 960px) {
-    .va-hero-grid, .va-report-row, .va-hours, .va-faq-grid { grid-template-columns: minmax(0, 1fr); }
+    .va-hero-grid, .va-report-row, .va-story, .va-hours, .va-faq-grid { grid-template-columns: minmax(0, 1fr); }
     .va-week { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .va-week li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); column-gap: 1rem; padding-block: 1rem; border-top: 1px solid var(--line); }
     .va-week li:last-child { border-bottom: 1px solid var(--line); }
