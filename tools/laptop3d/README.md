@@ -1,0 +1,30 @@
+# The 3D laptop
+
+The laptop in "Sample client sites" on the homepage. The body is modelled by hand in Blender,
+measured from the published size and photos of the ASUS TUF Gaming A16 (2025). No ASUS photo or
+3D file is used on the site.
+
+| File | What it is |
+| --- | --- |
+| `notebook.blend.py` | Builds the whole body in Blender: ports, vents, keys, hinges, lettering |
+| `laptop3d.src.js` | Light, colours, RGB keys and the screen (Three.js, MIT licence) |
+| `../../js/laptop.js` | Scroll, drag, tap to close, buttons. Loads the rest when a visitor is near |
+| `../../js/laptop3d.js` | Built file, do not edit |
+| `../../assets/laptop/` | Model, soft shadows, site screenshots, still pictures |
+
+## Build again
+
+Needs Node and Blender 5.x.
+
+```
+npm install
+blender -b --factory-startup -P notebook.blend.py -- build
+npm run model
+npm run viewer
+```
+
+Blender also writes `build/notebook-ao.png` (soft shadows). Save it as
+`assets/laptop/notebook-ao.webp`, after a 5 px median and a 1 px blur to remove the noise.
+Add `--fast` after `build` for a quick low-detail version.
+
+The key positions are in both source files (`key_rects` and `keyLayout`). Change them together.

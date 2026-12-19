@@ -418,12 +418,44 @@
                     </article>
                 </div>
 
-                <div class="work-demos" data-reveal>
-                    <div>
-                        <h3 class="case-title">Sample client sites</h3>
-                        <p>Four sites I built for made-up businesses: an automation agency, a café, a dental clinic and an assistant's desk.</p>
+                <div class="laptop" id="laptop" data-model="assets/laptop/notebook.glb" data-shadow="assets/laptop/notebook-ao.webp" data-light="assets/laptop/studio.webp" data-reveal>
+                    <div class="laptop-head">
+                        <div>
+                            <h3 class="case-title">Sample client sites</h3>
+                            <p>Four sites I built for made-up businesses. Pick one to see it on the laptop, or open it.</p>
+                        </div>
+                        <a class="btn btn-ghost" href="demos/">See the four demos <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
                     </div>
-                    <a class="btn btn-ghost" href="demos/">See the four demos <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+
+                    <div class="laptop-stage">
+                        <img class="laptop-poster" src="assets/laptop/poster-cafe.webp" alt="" width="1400" height="700" loading="lazy" decoding="async">
+                        <canvas role="img" aria-label="A 3D laptop showing the sample sites. Drag left or right to turn it, tap it to close it."></canvas>
+                        <span class="laptop-hint" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-swing"/></svg> Drag to turn, tap to close</span>
+                        <div class="laptop-controls">
+                            <button class="btn btn-ghost btn-sm laptop-lid" type="button" aria-label="Close the laptop">Close</button>
+                            <button class="btn btn-ghost btn-sm laptop-turn" type="button">See the back</button>
+                            <button class="icon-btn laptop-play" type="button" aria-label="Pause the laptop animation"><svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg></button>
+                        </div>
+                    </div>
+
+                    <ul class="laptop-sites">
+                        <li>
+                            <button class="laptop-pick" type="button" aria-pressed="true" data-shot="assets/laptop/cafe.webp" data-poster="assets/laptop/poster-cafe.webp"><strong>Casa Tablea</strong><span>Café in Bacolod</span></button>
+                            <a class="laptop-open" href="demos/cafe/" aria-label="Open the Casa Tablea sample site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        </li>
+                        <li>
+                            <button class="laptop-pick" type="button" aria-pressed="false" data-shot="assets/laptop/dental.webp" data-poster="assets/laptop/poster-dental.webp"><strong>Malinaw Dental</strong><span>Dental clinic</span></button>
+                            <a class="laptop-open" href="demos/dental/" aria-label="Open the Malinaw Dental sample site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        </li>
+                        <li>
+                            <button class="laptop-pick" type="button" aria-pressed="false" data-shot="assets/laptop/automation.webp" data-poster="assets/laptop/poster-automation.webp"><strong>Penmoor</strong><span>Automation agency</span></button>
+                            <a class="laptop-open" href="demos/automation/" aria-label="Open the Penmoor sample site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        </li>
+                        <li>
+                            <button class="laptop-pick" type="button" aria-pressed="false" data-shot="assets/laptop/helm.webp" data-poster="assets/laptop/poster-helm.webp"><strong>Helm</strong><span>Assistant's desk</span></button>
+                            <a class="laptop-open" href="demos/helm/" aria-label="Open the Helm sample site"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </section>
@@ -815,6 +847,7 @@
     <script src="js/boot.js" defer></script>
     <script src="js/home.js" defer></script>
     <script src="js/globe-fx.js" defer></script>
+    <script src="js/laptop.js" defer></script>
     <script src="js/motion.js" defer></script>
     <script src="js/assistant.js" data-base="" defer></script>
 </body>

@@ -22,6 +22,7 @@ Full-time remote creative technologist from Bacolod City, Philippines. Available
 - Live Bacolod / New York / London clock with full-time availability badge
 - Five services with deliverables and tools
 - Case-study dialogs (problem, process, result, links) for the video pipeline, document studio, knowledge ops and this site
+- A 3D laptop (modelled in Blender, shown with Three.js) that opens as you scroll and shows the sample client sites: drag to turn it, tap to close it, RGB keys that keep changing colour. It loads only when a visitor comes near, stops when off screen, and falls back to a still picture
 - Video reels that lazy-load ~250px before they scroll in, play muted while on screen (or on hover), pause when you scroll past, with a one-tap sound toggle
 - Workflow diagrams for the video, document and knowledge-ops pipelines
 - Inquiry builder that writes a ready message for Messenger or email, with an optional PayMaya quote request
@@ -30,7 +31,7 @@ Full-time remote creative technologist from Bacolod City, Philippines. Available
 
 ## Stack
 
-Pure static HTML, CSS and JavaScript on GitHub Pages. No framework, no build step.
+Pure static HTML, CSS and JavaScript on GitHub Pages. No framework, no build step (only the 3D laptop has one, see `tools/laptop3d/`).
 Fonts: Bricolage Grotesque (display) and Instrument Sans (body), self-hosted as variable WOFF2 in `assets/fonts/` (latin and latin-ext subsets, preloaded), so the first paint needs no third-party requests. Icons are an inline SVG sprite.
 
 ```text
@@ -38,6 +39,7 @@ Fonts: Bricolage Grotesque (display) and Instrument Sans (body), self-hosted as 
 ├── css/home.css          # Homepage styles and theme tokens
 ├── js/home.js            # Lanyard physics, clock, reels, dialogs, inquiry builder
 ├── js/globe-fx.js        # WebGL particle globe / wave / grid scroll story
+├── js/laptop.js          # 3D laptop: scroll, drag, tap (loads js/laptop3d.js, built from tools/laptop3d/)
 ├── js/motion.js          # Cursor, magnetic buttons, page transitions, reveal stagger
 ├── js/assistant.js       # "Ask Paulo's AI" on-site assistant (shared with /freelance/)
 ├── css/motion.css        # Shared motion styles
@@ -46,6 +48,7 @@ Fonts: Bricolage Grotesque (display) and Instrument Sans (body), self-hosted as 
 ├── freelance/            # Paulo Creative Studio (standalone page)
 ├── assets/
 │   ├── fonts/            # Self-hosted WOFF2 (homepage and Creative Studio)
+│   ├── laptop/           # 3D laptop model, site screenshots, still pictures
 │   ├── images/           # Portrait, reel posters, social card
 │   ├── videos/           # Reels (H.264 MP4)
 │   └── resume.pdf        # One-page ATS-friendly résumé (generated from tools/resume.html)
