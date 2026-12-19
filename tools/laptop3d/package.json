@@ -1,0 +1,15 @@
+{
+  "name": "laptop3d",
+  "private": true,
+  "description": "Builds the 3D laptop on the homepage",
+  "scripts": {
+    "viewer": "esbuild laptop3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../../js/laptop3d.js",
+    "studio": "esbuild studio.src.js --bundle --minify --format=esm --outfile=build/studio.js",
+    "model": "gltf-transform meshopt build/notebook-raw.glb ../../assets/laptop/notebook.glb --level high"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "three": "0.187.0"
+  }
+}
