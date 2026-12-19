@@ -527,19 +527,9 @@ main:focus-visible { outline: none; }
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    overflow: hidden;
-}
-.hero-fx::before {
-    content: "";
-    position: absolute;
-    left: var(--fx-x);
-    top: var(--fx-y);
-    width: min(720px, 120vw);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: radial-gradient(closest-side, var(--fx-glow), transparent 72%);
-    opacity: 0.9;
+    /* A 720px glow. Drawn on this full-size box on purpose: a rounded, see-through or moved box
+       makes Chrome prepare an extra drawing program, which holds up the first view by about 0.2 s */
+    background: radial-gradient(circle min(360px, 60vw) at var(--fx-x) var(--fx-y), var(--fx-glow), transparent 72%);
 }
 /* The particle canvas itself is fixed behind the whole page (js/globe-fx.js) */
 .site-fx {
@@ -565,8 +555,8 @@ main:focus-visible { outline: none; }
     .site-header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg); }
 }
 :root,
-:root[data-theme="dark"] { --fx-glow: rgba(255, 107, 53, 0.16); }
-:root[data-theme="light"] { --fx-glow: rgba(255, 107, 53, 0.13); }
+:root[data-theme="dark"] { --fx-glow: rgba(255, 107, 53, 0.144); }
+:root[data-theme="light"] { --fx-glow: rgba(255, 107, 53, 0.117); }
 
 .hero-grid {
     position: relative;
@@ -683,6 +673,11 @@ main:focus-visible { outline: none; }
 .btn-studio-label { font-size: 0.97rem; font-weight: 650; }
 .btn-studio-sub { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.01em; color: var(--muted); }
 .btn-studio-arrow { color: var(--accent-text); }
+/* Jumps down to the 3D laptop on this page: same pill, arrow points down, no second sheen */
+.btn-laptop::after { content: none; }
+/* The laptop's entrance moves it up 18px, so the jump stops 18px earlier */
+@media (hover: hover) { .js #laptop { scroll-margin-top: 18px; } }
+.btn-laptop-arrow { transform: rotate(90deg); }
 @keyframes studio-sheen {
     0% { transform: translateX(-110%); }
     35%, 100% { transform: translateX(110%); }
@@ -803,7 +798,9 @@ main:focus-visible { outline: none; }
     height: 26px;
     margin-left: -9px;
     border-radius: 5px 5px 9px 9px;
-    background: linear-gradient(90deg, #8d8a84 0%, #e9e7e2 35%, #b7b4ae 60%, #7c7973 100%);
+    /* linear-gradient(90deg, #8d8a84 0%, #e9e7e2 35%, #b7b4ae 60%, #7c7973 100%) as a tiny picture: a rounded
+       gradient makes Chrome prepare its slowest drawing program, which holds up the first view */
+    background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAAABCAIAAADy2H+0AAAAO0lEQVR42p2LMQoAIAwDsZe3Owm+uMWhIqLg4EFIQkjprSIJJC1dQVyWAZQAZubucSgJ3+osa40v3scBNOKLbXSCkD8AAAAASUVORK5CYII=") 0 0 / 100% 100% no-repeat;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
 }
 
@@ -915,7 +912,8 @@ main:focus-visible { outline: none; }
 .idcard-code {
     width: 4.4em;
     height: 0.9em;
-    background: repeating-linear-gradient(90deg, #141414 0 2px, transparent 2px 3px, #141414 3px 4px, transparent 4px 6px, #141414 6px 9px, transparent 9px 10px);
+    /* Bars as plain rectangles: a repeating gradient needs a slow drawing program of its own */
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1' preserveAspectRatio='none' fill='%23141414'%3E%3Crect x='0' width='2' height='1'/%3E%3Crect x='3' width='1' height='1'/%3E%3Crect x='6' width='3' height='1'/%3E%3Crect x='10' width='2' height='1'/%3E%3Crect x='13' width='1' height='1'/%3E%3Crect x='16' width='3' height='1'/%3E%3Crect x='20' width='2' height='1'/%3E%3Crect x='23' width='1' height='1'/%3E%3Crect x='26' width='3' height='1'/%3E%3Crect x='30' width='2' height='1'/%3E%3Crect x='33' width='1' height='1'/%3E%3Crect x='36' width='3' height='1'/%3E%3Crect x='40' width='2' height='1'/%3E%3Crect x='43' width='1' height='1'/%3E%3Crect x='46' width='3' height='1'/%3E%3Crect x='50' width='2' height='1'/%3E%3Crect x='53' width='1' height='1'/%3E%3Crect x='56' width='3' height='1'/%3E%3Crect x='60' width='2' height='1'/%3E%3Crect x='63' width='1' height='1'/%3E%3Crect x='66' width='3' height='1'/%3E%3Crect x='70' width='2' height='1'/%3E%3Crect x='73' width='1' height='1'/%3E%3Crect x='76' width='3' height='1'/%3E%3Crect x='80' width='2' height='1'/%3E%3Crect x='83' width='1' height='1'/%3E%3Crect x='86' width='3' height='1'/%3E%3Crect x='90' width='2' height='1'/%3E%3Crect x='93' width='1' height='1'/%3E%3Crect x='96' width='3' height='1'/%3E%3C/svg%3E") 0 0 / 100px 100% no-repeat;
     opacity: 0.8;
 }
 .idcard-gloss {
@@ -1688,7 +1686,7 @@ input[type="text"]:focus-visible, select:focus-visible, textarea:focus-visible {
 .boot-bar { position: relative; width: min(240px, 60vw); height: 2px; border-radius: 2px; background: var(--line); overflow: hidden; }
 .boot-bar span {
     position: absolute; inset: 0;
-    background: linear-gradient(90deg, #ff6b35, #ffc9a8);
+    background: linear-gradient(90deg, #ff6b35, rgba(255, 201, 168, 0.996));   /* not fully solid, so it shares a drawing program */
     box-shadow: 0 0 12px rgba(255, 107, 53, 0.8);
     transform-origin: 0 50%;
     animation: boot-bar 0.95s cubic-bezier(0.4, 0, 0.2, 1) forwards;
@@ -1787,7 +1785,9 @@ input[type="text"]:focus-visible, select:focus-visible, textarea:focus-visible {
 @media (hover: none), (pointer: coarse) {
     .service::after {
         opacity: 0.7;
-        background: radial-gradient(240px circle at 0% 0%, rgba(255, 107, 53, 0.85), rgba(255, 107, 53, 0.2) 45%, transparent 75%);
+        /* radial-gradient(240px circle at 0% 0%, rgba(255, 107, 53, 0.85), rgba(255, 107, 53, 0.2) 45%, transparent 75%)
+           as a tiny picture: only a 1px ring of it shows, and the gradient held up the first view on phones */
+        background: url("data:image/webp;base64,UklGRsABAABXRUJQVlA4TLQBAAAvLAALEAkFbdsw6k60x5/wSET0P0CSCiRZAWdWgFnVX4ECQiNJjqTi+/wJ3JTpfQRt5n9qFLRtIx1/fgemz1IHbttGktvMxrl6ZT/x9wcBpgG0soCrBAruDYDNmzGxeQMjsQ7AhHuD4VwNLk9gIuQLYAJITuB+piPDpZk9y1jGqnMUgGhu2pEanbZjNUtIPTGMzBmAakaRvXGYKXM3hrvPymrk4wWOt0y/yQAWW8Adrn+IhjH7Iq+qexQdDeDxvt7dzLGR8S6H4GRbl/jBqC8VHMBBGFhLDYbkPP6TbOgWEVWC7lcZYLVl3tyGmqoqKDgZoj9rt5CXcxREkwRwPhRM4ZqSCYjRhIcP19Rao3V9uUDcnxQUXG0Q6BTc7aROUQAcEqtQK16mKwTIRd6Z+gVXuw87Rxq7RMAUQCxvEUC2uGxfaA6wr5mqSgtAp9vcX1U/MMVtePP9Jq2+pVENMtC2y58tSdfahKdKxN5aukn3kL9ApFFcWrZsQXLaspaKTEfki9RNO8lpUsq98LqwQlp+qn3WEuSVlmjZWmgzpT39ZeSW6f6KtXQ/wq+20/0PoJoz/X00") 0 0 / 180px 180px no-repeat;
     }
 }
 @media (max-width: 680px) { .services { gap: 12px; } .service { border-radius: 18px; } }
