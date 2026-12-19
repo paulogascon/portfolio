@@ -9,6 +9,7 @@ Full-time remote creative technologist from Bacolod City, Philippines. Available
 - **Document & deck design** — Word formatting, PDFs, PowerPoint decks (design and formatting only, no academic ghostwriting)
 
 **Live site:** https://paulogascon.github.io/portfolio/
+**Virtual assistant page:** https://paulogascon.github.io/portfolio/va/
 **Creative Studio:** https://paulogascon.github.io/portfolio/freelance/
 **Contact:** [Messenger](https://m.me/61593941011028) · jhonpaulosolsona12@gmail.com
 
@@ -41,6 +42,7 @@ Fonts: Bricolage Grotesque (display) and Instrument Sans (body), self-hosted as 
 ├── js/assistant.js       # "Ask Paulo's AI" on-site assistant (shared with /freelance/)
 ├── css/motion.css        # Shared motion styles
 ├── css/assistant.css     # Assistant styles
+├── va/                   # Virtual assistant page (home.css + css/va.css, js/va.js)
 ├── freelance/            # Paulo Creative Studio (standalone page)
 ├── assets/
 │   ├── fonts/            # Self-hosted WOFF2 (homepage and Creative Studio)
