@@ -104,3 +104,7 @@ html.is-leaving body { opacity: 0; transform: translateY(-8px); transition: opac
     body { animation: none !important; }
     body::after { display: none; }
 }
+/* Phones: Chrome's address bar slides in mid-transition, which made the menu bar vanish for a moment */
+@media (hover: none) {
+    @view-transition { navigation: none; }
+}
