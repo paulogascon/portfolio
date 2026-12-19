@@ -8,12 +8,12 @@ function studio(renderer, size) {
         const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: DoubleSide }));
         m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
     };
-    s.background = new Color(0x262626);
+    s.background = new Color(0x3c3c3c);
     add('#ffffff', 9, 10, 4, 0, 10, -3);        // overhead
-    add('#eef2ff', 7, 2.4, 10, -11, 4, 2);      // left strip
+    add('#ffffff', 7, 2.4, 10, -11, 4, 2);      // left strip
     add('#ffffff', 6, 2, 9, 11, 5, -2);         // right strip
     add('#ffffff', 3, 14, 1.6, 0, 5, -12);      // rim from behind
-    add('#f4f6ff', 1.6, 7, 4, -4.5, 1.5, 12);   // soft front window
+    add('#ffffff', 1.6, 7, 4, -4.5, 1.5, 12);   // soft front window
     add('#ffffff', 0.42, 40, 40, 0, -9, 0.01);  // the desk below: the open lid mirrors it
     add('#ffffff', 6.5, 5, 5, 8.5, -7, 1);      // brighter patches give the lid its gradient
     add('#ffffff', 6.5, 5, 5, -8.5, -7, 1);
@@ -22,6 +22,8 @@ function studio(renderer, size) {
     add('#ffffff', 1.0, 9, 2.2, 0, -2.2, 11);
     add('#ffffff', 1.1, 5, 2.4, -7, 0.4, 10);   // low side windows, so ports and edges can be read
     add('#ffffff', 1.1, 5, 2.4, 7, 0.4, 10);
+    // all around at table height, so the upright edges are never black
+    for (const [x, z] of [[-12, 0], [12, 0], [0, -12.5]]) add('#ffffff', 1.6, 20, 5, x, 0.4, z);
     const pm = new PMREMGenerator(renderer);
     pm._setSize = () => { pm._cubeSize = size; };      // three.js starts at 256, which is more than this needs
     return pm.fromScene(s, 0.04, 0.1, 100, { size });

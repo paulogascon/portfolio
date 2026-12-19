@@ -33,7 +33,7 @@
     var STAY = 6.5, SLIDE = 0.75;              // seconds each site stays, seconds to slide to the next
     var CLOSE = 2.3, WINDOW = 0.3;             // seconds to close, the part of it used by the window
 
-    var L = null, loading = false, near = false, raf = 0, last = 0, lastDraw = 0, dirty = true;
+    var L = null, live = false, loading = false, near = false, raf = 0, last = 0, lastDraw = 0, dirty = true;
     var open = 0, yaw = REST, vel = 0, goal = null, clock = 0;
     var playing = !calm.matches, auto = playing, shots = {}, now = 0, next = -1, slide = 0, stay = 0, scrollY = 0, shown = 0;
     var shut = false, fold = 0, want = 0;      // fold: 0 open, 1 closed by a tap
@@ -73,7 +73,7 @@
         import('./laptop3d.js').then(function (m) {
             return m.createLaptop(canvas, {
                 model: box.getAttribute('data-model'), ao: box.getAttribute('data-shadow'), light: box.getAttribute('data-light'),
-                small: touch.matches || Math.min(screen.width, screen.height) < 800
+                keys: box.getAttribute('data-keys'), glow: box.getAttribute('data-glow')
             });
         }).then(function (lap) {
             L = lap;
@@ -85,6 +85,7 @@
         }).then(function () {
             open = wanted();
             pose(open); L.draw();
+            live = true;                       // drawing earlier would stop the page while the parts are prepared
             box.classList.add('is-live');
             shot(1);
             wake();
@@ -93,7 +94,7 @@
     function fallback() {
         box.classList.remove('is-live');
         if (L) { try { L.drop(); } catch (e) { /* already gone */ } }
-        L = null;
+        L = null; live = false;
         cancelAnimationFrame(raf); raf = 0;
     }
     canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); fallback(); });
@@ -243,7 +244,7 @@
     playLabel();
 
     /* ---------------- Drawing ---------------- */
-    function wake() { if (L && near && !raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    function wake() { if (live && near && !raf && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
 
     function frame(t) {
         raf = 0;

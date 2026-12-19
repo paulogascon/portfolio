@@ -4,6 +4,7 @@
   "description": "Builds the 3D laptop on the homepage",
   "scripts": {
     "viewer": "esbuild laptop3d.src.js --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile=../../js/laptop3d.js",
+    "studio": "esbuild studio.src.js --bundle --minify --format=esm --outfile=build/studio.js",
     "model": "gltf-transform meshopt build/notebook-raw.glb ../../assets/laptop/notebook.glb --level high"
   },
   "devDependencies": {

@@ -31,41 +31,8 @@ function mapUV(g, fn, name = 'uv') {
     return g;
 }
 
-/* ---------------- Keyboard ---------------- */
-const U = 1.74, KX = -W / 2 + 1.06;
-const ROWS = { hot: 4.55, fn: 6.12, num: 7.72, q: 9.46, a: 11.2, z: 12.94, sp: 14.68 };
-const HOT = { hot: 1 };
-function keyLayout() {
-    const keys = [];
-    const add = (row, x, w, label, o = {}) => keys.push({
-        x0: x + 0.1, x1: x + w - 0.1,
-        z0: ROWS[row] - (o.h || 0.77), z1: (o.to ? ROWS[o.to] : ROWS[row]) + (o.h || 0.77),
-        label, hot: o.hot, small: o.small
-    });
-    const line = (row, x, list, o) => list.forEach(k => {
-        const [label, w = 1, extra] = [].concat(k);
-        if (label !== null) add(row, x, w * U, label, { ...o, ...extra });
-        x += w * U;
-    });
-    const gap = w => [null, w];
-    line('hot', KX + 2 * U, ['−', '+', 'mic', 'fan'], { h: 0.43, small: 1 });
-    line('fn', KX, ['esc', gap(0.55), 'F1', 'F2', 'F3', 'F4', gap(0.36), 'F5', 'F6', 'F7', 'F8', gap(0.36), 'F9', 'F10', 'F11', 'F12', ['ins', 0.73]], { h: 0.5, small: 1 });
-    line('num', KX, ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['back', 2]]);
-    line('q', KX, [['tab', 1.5], 'Q', ['W', 1, HOT], 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', ['\\', 1.5]]);
-    line('a', KX, [['caps', 1.75], ['A', 1, HOT], ['S', 1, HOT], ['D', 1, HOT], 'F', 'G', 'H', 'J', 'K', 'L', ';', '\'', ['enter', 2.25]]);
-    line('z', KX, [['shift', 2.25], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', ['shift', 1.75], '↑']);
-    line('sp', KX, [['ctrl', 1.25], 'fn', 'win', 'alt', ['', 5.2], 'alt', 'prt', 'ai', gap(0.55), '←', '↓']);
-    const NX = KX + 15 * U + 0.42, P = (W / 2 - 1.1 - NX) / 4;
-    const pad = (row, list, o) => list.forEach((l, i) => add(row, NX + i * P, P, l, o));
-    pad('fn', ['del', 'pse', 'home', 'end'], { h: 0.5, small: 1 });
-    pad('num', ['num', '/', '*', '-']);
-    pad('q', ['7', '8', '9']); pad('a', ['4', '5', '6']); pad('z', ['1', '2', '3']); pad('sp', ['→', '0', '.']);
-    add('q', NX + 3 * P, P, '+', { to: 'a' });
-    add('z', NX + 3 * P, P, 'enter', { to: 'sp' });
-    return keys;
-}
-
-const AREA = { x0: -W / 2 + 0.7, x1: W / 2 - 0.7, z0: 3.7, z1: 15.75 };
+/* ---------------- Keyboard: the pictures from keys.py cover this area of the deck ---------------- */
+const AREA = { x0: -17, x1: 17, z0: 4.5, z1: 17 };
 const keyUV = (x, z) => [(x - AREA.x0) / (AREA.x1 - AREA.x0), 1 - (z - AREA.z0) / (AREA.z1 - AREA.z0)];
 
 function canvas2d(w, h) {
@@ -77,44 +44,6 @@ function softBrush(g, blur, color) {
     const m = g.getTransform(), off = 1e4;
     g.shadowBlur = blur; g.shadowColor = color; g.shadowOffsetX = off; g.fillStyle = '#000';
     return (x, y, w, h) => g.fillRect(x - off / m.a, y, w, h);
-}
-function keyboardArt(keys, width) {
-    const k = width / (AREA.x1 - AREA.x0), h = Math.round((AREA.z1 - AREA.z0) * k);
-    const px = x => (x - AREA.x0) * k, pz = z => (z - AREA.z0) * k;
-
-    // legends, drawn in white; the colour wave gives them their colour
-    const [caps, g] = canvas2d(width, h);
-    g.fillStyle = '#000'; g.fillRect(0, 0, width, h);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    keys.forEach(key => {
-        const cx = px((key.x0 + key.x1) / 2), cz = pz((key.z0 + key.z1) / 2);
-        if (key.hot) {
-            g.fillStyle = '#b8b8b8';
-            g.fillRect(px(key.x0), pz(key.z0), (key.x1 - key.x0) * k, (key.z1 - key.z0) * k);
-        }
-        g.fillStyle = g.strokeStyle = '#fff';
-        g.lineWidth = 0.055 * k;
-        if (key.label === 'win') {
-            [[-0.21, -0.21], [0.02, -0.21], [-0.21, 0.02], [0.02, 0.02]].forEach(p => g.fillRect(cx + p[0] * k, cz + p[1] * k, 0.19 * k, 0.19 * k));
-            return;
-        }
-        if (key.label === 'ai') {
-            g.beginPath(); g.arc(cx, cz, 0.2 * k, 0, 7); g.stroke();
-            g.beginPath(); g.arc(cx, cz, 0.07 * k, 0, 7); g.fill();
-            return;
-        }
-        const single = key.label.length === 1;
-        g.font = `600 ${(key.small ? 0.3 : single ? 0.5 : 0.32) * k}px "Instrument Sans","Segoe UI",sans-serif`;
-        g.fillText(single ? key.label : key.label.toUpperCase(), cx, cz + 0.02 * k);
-    });
-
-    // light leaking out around the keys
-    const [well, w] = canvas2d(width >> 1, h >> 1);
-    w.scale(0.5, 0.5);
-    w.fillStyle = '#000'; w.fillRect(0, 0, width, h);
-    const soft = softBrush(w, 0.2 * k, '#fff');
-    keys.forEach(key => soft(px(key.x0 - 0.05), pz(key.z0 - 0.05), (key.x1 - key.x0 + 0.1) * k, (key.z1 - key.z0 + 0.1) * k));
-    return { caps, well };
 }
 /* ---------------- Drawn surfaces ---------------- */
 function shadowArt() {
@@ -229,7 +158,7 @@ function flat(g, o) {
 // Lets the page draw and scroll between two pieces of work.
 const breathe = () => new Promise(go => requestAnimationFrame(() => setTimeout(go)));
 
-/* opts: model (url of the .glb), ao and light (urls of the shadow and light pictures), small, alpha, capture */
+/* opts: urls: model (.glb), ao (soft shadows), light, keys (symbols), glow (light between keys); alpha, capture */
 export async function createLaptop(canvas, opts) {
     const loading = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(opts.model), lighting = studio(opts.light);
     loading.catch(() => {}); lighting.catch(() => {});      // reported below, where they are awaited
@@ -246,36 +175,35 @@ export async function createLaptop(canvas, opts) {
     await breathe();
     const grain = tex(grainArt(), false);
     grain.wrapS = grain.wrapT = RepeatWrapping;
-    const art = keyboardArt(keyLayout(), opts.small ? 1536 : 2560);
-    await breathe();
+    const caps = await picture(opts.keys, true, SRGBColorSpace), leak = await picture(opts.glow, true, SRGBColorSpace);
     const std = (color, metalness, roughness, more) => new MeshStandardMaterial({ color, metalness, roughness, ...more });
     const micro = { roughnessMap: grain };
     const M = {
-        shell: std(0x1b1c1e, 0.35, 0.56, micro),
-        pad: std(0x1e1f21, 0.25, 0.58),
-        lid: std(0x4a4b4e, 0.8, 0.4),
-        lidEdge: std(0x4a4c51, 0.9, 0.34),
-        bezel: std(0x0c0c0d, 0.1, 0.55),
-        hinge: std(0x18191b, 0.6, 0.4),
-        strip: std(0xdfe1e5, 1, 0.2),
+        shell: std(0x1c1c1c, 0.35, 0.56, micro),
+        pad: std(0x1f1f1f, 0.25, 0.58),
+        lid: std(0x6c6d6f, 0.8, 0.4),
+        lidEdge: std(0x323232, 0.7, 0.42),
+        bezel: std(0x1b1b1b, 0.2, 0.55),
         rubber: std(0x0a0a0b, 0, 0.8),
         lens: std(0x10182a, 0.7, 0.08),
-        black: std(0x050506, 0, 0.9),
-        cavity: std(0x060607, 0.1, 0.85),
-        button: std(0x242528, 0.5, 0.38),
-        port: std(0xa9adb5, 1, 0.3),
-        tongue: std(0x141518, 0.2, 0.5),
-        gold: std(0xd9a75a, 1, 0.3),
-        fin: std(0x4b4d52, 0.85, 0.42),
+        black: new MeshBasicMaterial({ color: 0x030303 }),
+        cavity: new MeshBasicMaterial({ color: 0x090909 }),
+        button: std(0x232427, 0.3, 0.5),
+        sign: std(0x9fa1a5, 0, 0.6),
+        name: std(0x616265, 0, 0.6),
+        port: std(0x4b4d51, 0.8, 0.45),
+        tongue: new MeshBasicMaterial({ color: 0x0b0b0c }),
+        gold: new MeshBasicMaterial({ color: 0x3b3832 }),
+        fin: new MeshBasicMaterial({ color: 0x2b2b2b }),
         led: new MeshBasicMaterial({ color: 0xfff1e8 }),
         accent: std(0xe08a1e, 0, 0.6),
-        cover: std(0x1b1c1e, 0.35, 0.5),
-        logo: std(0x121214, 0.8, 0.3),      // raised, dark metal
-        logoEdge: std(0x9b9ea4, 1, 0.22),   // its diamond-cut edge
+        cover: std(0x1c1c1c, 0.35, 0.5),
+        logo: std(0x0c0c0d, 1, 0.3, { envMapIntensity: 0.3 }),      // raised, dark metal. Low shine, so the name never fades into the lid
+        logoEdge: std(0xc6c8cc, 1, 0.2),   // its diamond-cut edge
         ink: std(0x6d7076, 0.3, 0.5),
-        keyTop: std(0x101012, 0.1, 0.5, { emissive: 0xffffff, emissiveMap: tex(art.caps), emissiveIntensity: 1.1 }),
+        keyTop: std(0x101012, 0.1, 0.5, { emissive: 0xffffff, emissiveMap: caps, emissiveIntensity: 1.1 }),
         keySide: std(0x0c0c0e, 0, 0.4, { emissive: 0xffffff, emissiveIntensity: 0.85 }),
-        well: new MeshBasicMaterial({ map: tex(art.well), transparent: true, blending: 2, depthWrite: false, opacity: 0.4 }),
+        well: new MeshBasicMaterial({ map: leak, transparent: true, blending: 2, depthWrite: false, opacity: 0.4 }),
         screen: new ShaderMaterial({
             uniforms: { a: { value: null }, b: { value: null }, ya: { value: 0 }, yb: { value: 0 }, ha: { value: 1 }, hb: { value: 1 }, m: { value: 0 }, on: { value: 0 }, w: { value: 1 } },
             vertexShader: SCREEN_VERT, fragmentShader: SCREEN_FRAG
@@ -284,13 +212,14 @@ export async function createLaptop(canvas, opts) {
 
     const time = { uT: { value: 0 }, uB: { value: 0 }, uP: { value: new Vector3(0, 0, 0) }, uC: { value: new Vector2(0, 10) } };
     // brushed lid: light at the top corner, dark towards the hinge, as in a studio photo
-    paint(M.lid, time, '#include <map_fragment>', 'diffuseColor.rgb*=mix(.42,1.5,smoothstep(-4.,30.,vK.y+vK.x*.3));');
+    paint(M.lid, time, '#include <map_fragment>', 'diffuseColor.rgb*=mix(.24,2.,smoothstep(-3.,30.,vK.y+vK.x*.3));');
     paint(M.keySide, time, '#include <emissivemap_fragment>', 'totalEmissiveRadiance*=wave();');
     paint(M.keyTop, time, '#include <emissivemap_fragment>', 'totalEmissiveRadiance*=mix(wave(),vec3(1.),.45*smoothstep(.75,1.,totalEmissiveRadiance.g));');
     paint(M.well, time, '#include <map_fragment>', 'diffuseColor.rgb*=wave();');
 
     const scene = new Scene();
     scene.environment = useLight(renderer, await lighting);
+    M.logo.envMap = scene.environment;      // its own copy of the light, or envMapIntensity is ignored
     const turn = new Group(), body = new Group();   // turns around the middle of the body
     const model = (await loading).scene;
     const pivot = model.getObjectByName('lidGroup');
@@ -330,12 +259,12 @@ export async function createLaptop(canvas, opts) {
     shadow.position.y = -3.2;   // it floats: no table, only a faint shadow below
     turn.add(shadow);
 
-    async function picture(url, flip) {
+    async function picture(url, flip, space = NoColorSpace) {
         const blob = await (await fetch(url)).blob();
         const bmp = await createImageBitmap(blob, flip ? { imageOrientation: 'flipY' } : {});
         const t = new Texture(bmp);
         t.flipY = false;
-        t.colorSpace = NoColorSpace;
+        t.colorSpace = space;
         t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter;
         t.anisotropy = aniso;
         t.needsUpdate = true;
@@ -369,6 +298,8 @@ export async function createLaptop(canvas, opts) {
             const lit = Math.max(0, Math.min(1, (open - 0.18) / 0.4));
             screen.on.value = lit;
             glow.intensity = 60 * lit;
+            const keys = Math.max(0, Math.min(1, (open - 0.03) / 0.2));      // the key lights go out with the lid
+            M.keyTop.emissiveIntensity = 1.1 * keys; M.keySide.emissiveIntensity = 0.85 * keys; M.well.opacity = 0.4 * keys;
             // keep the whole notebook in view, at any angle and on any screen shape
             const tall = LID_Z1 * Math.sin(angle), reach = AXIS_Z - D / 2 + LID_Z1 * Math.cos(angle);
             const ty = (T_REAR + Math.max(tall, 0)) * 0.46;
@@ -416,7 +347,7 @@ export async function createLaptop(canvas, opts) {
         /* compiles in the background, then sends textures and parts to the graphics chip a few at a time */
         async ready() {
             await renderer.compileAsync(scene, camera);
-            for (const t of [M.keyTop.emissiveMap, M.well.map, grain, shellGrain, shadow.material.map]) { await breathe(); renderer.initTexture(t); }
+            for (const t of [grain, shellGrain, shadow.material.map]) { await breathe(); renderer.initTexture(t); }
             const all = [];
             scene.traverse(o => { if (o.isMesh) { all.push(o); o.visible = false; } });
             for (let i = 0; i < all.length; i += 3) {
