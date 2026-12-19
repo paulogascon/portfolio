@@ -205,14 +205,19 @@
         var reduced = prefersReducedMotion();
 
         var NUM_SEGMENTS = lowEnd ? 8 : 10;
-        var ITERATIONS = lowEnd ? 8 : 14;
-        var GRAVITY = 0.44;
-        var DAMPING = reduced ? 0.9 : 0.965;
+        // The strap is simulated 120 times a second on every screen and drawn in
+        // between those steps at the screen's own rate (60, 90, 120, 144 Hz...),
+        // so it is as smooth as the display allows and always swings at one speed.
+        var STEP_MS = 1000 / 120;
+        var ITERATIONS = lowEnd ? 4 : 7;
+        var GRAVITY = 0.11;
+        function damping() { return reduced ? 0.9487 : 0.9823; }
+        var DAMPING = damping();
         var ANCHOR_Y = 6;
         var CLIP_OFFSET = 20; // card top sits just below the strap end, under the clip ring
         var RIBBON_W = 26;
 
-        var width = 0, height = 0, dpr = 1, cardH = 380;
+        var width = 0, height = 0, dpr = 1, cardH = 380, cardW = 220;
         var STRAP_LENGTH = 150;
         var heroFx = doc.getElementById('heroFx');
         var heroEl = doc.getElementById('top');
@@ -232,6 +237,7 @@
             STRAP_LENGTH = Math.max(110, Math.min(150, Math.round(height * 0.24)));
             SEG_LEN = STRAP_LENGTH / NUM_SEGMENTS;
             cardH = badge.offsetHeight || cardH;
+            cardW = badge.offsetWidth || cardW;
             shared.restX = width / 2;
             shared.restY = ANCHOR_Y + STRAP_LENGTH + CLIP_OFFSET + cardH / 2;
             placeGlow();
@@ -253,10 +259,13 @@
             var x = width / 2;
             for (var i = 0; i <= NUM_SEGMENTS; i++) {
                 var y = ANCHOR_Y + i * SEG_LEN;
-                points.push({ x: x, y: y, oldX: x, oldY: y });
+                // x/y: now, old: for the physics, prev: one step ago, draw: what is shown
+                points.push({ x: x, y: y, oldX: x, oldY: y, prevX: x, prevY: y, drawX: x, drawY: y });
             }
         }
 
+        // Moved with a transform only, so a swing never triggers page layout.
+        badge.style.left = badge.style.top = '0';
         measure();
         resetPoints();
 
@@ -305,8 +314,8 @@
         /* ----- Interaction state ----- */
         var isDragging = false, pointerDown = false, intentDecided = false;
         var dragTargetX = 0, dragTargetY = 0, grabOffX = 0, grabOffY = 0;
-        var startX = 0, startY = 0, lastX = 0, lastY = 0, velX = 0, velY = 0;
-        var rotZ = 0, rotY = 0, rotX = 0;
+        var startX = 0, startY = 0, lastX = 0, lastY = 0, lastT = 0, velX = 0, velY = 0;
+        var rotZ = 0, rotY = 0, rotX = 0, prevZ = 0, prevRY = 0, prevRX = 0;
         var hintHidden = false;
 
         function hideHint() {
@@ -325,6 +334,7 @@
             isDragging = false;
             startX = lastX = e.clientX;
             startY = lastY = e.clientY;
+            lastT = e.timeStamp;
             velX = velY = 0;
             var end = points[points.length - 1];
             var p = localPos(e.clientX, e.clientY);
@@ -361,10 +371,14 @@
             if (!isDragging) return;
             if (e.cancelable) e.preventDefault();
 
-            velX = velX * 0.6 + (e.clientX - lastX) * 0.4;
-            velY = velY * 0.6 + (e.clientY - lastY) * 0.4;
+            // Speed in px per 1/60 s, however often this device reports the pointer
+            var since = Math.max(1, e.timeStamp - lastT) / (1000 / 60);
+            var keep = Math.pow(0.6, since);
+            velX = velX * keep + (e.clientX - lastX) / since * (1 - keep);
+            velY = velY * keep + (e.clientY - lastY) / since * (1 - keep);
             lastX = e.clientX;
             lastY = e.clientY;
+            lastT = e.timeStamp;
 
             var p = localPos(e.clientX, e.clientY);
             var tx = p.x + grabOffX, ty = p.y + grabOffY;
@@ -378,7 +392,6 @@
                 tx = ax + Math.cos(ang) * resisted;
                 ty = ay + Math.sin(ang) * resisted;
             }
-            var cardH = badge.offsetHeight || 380;
             dragTargetX = Math.max(30, Math.min(width - 30, tx));
             dragTargetY = Math.max(30, Math.min(height - cardH - 10, ty));
         }
@@ -388,8 +401,8 @@
                 var end = points[points.length - 1];
                 var vx = Math.max(-5.5, Math.min(5.5, velX * 0.35));
                 var vy = Math.max(-4, Math.min(4, velY * 0.35));
-                end.oldX = end.x - vx;
-                end.oldY = end.y - vy;
+                end.oldX = end.x - vx / 2;   // per 1/120 s step
+                end.oldY = end.y - vy / 2;
             }
             pointerDown = false;
             isDragging = false;
@@ -414,7 +427,7 @@
             if (!push) return;
             e.preventDefault();
             if (reduced) push *= 0.5;
-            end.oldX = end.x - push;
+            end.oldX = end.x - push / 2;
             hideHint();
             wake();
         });
@@ -422,23 +435,26 @@
         /* ----- Simulation ----- */
         var rafId = null;
         var visible = true;
-        var stillFrames = 0;
+        var stillMs = 0, lastFrame = 0, owed = 0, motion = 1;
         var idleBreeze = !reduced && !lowEnd;
 
-        function step(now) {
+        // One fixed 1/120 s step
+        function simulate(now) {
             var last = points.length - 1;
             var end = points[last];
             points[0].x = width / 2;
             points[0].y = ANCHOR_Y;
+            for (var k = 0; k <= last; k++) { points[k].prevX = points[k].x; points[k].prevY = points[k].y; }
+            prevZ = rotZ; prevRY = rotY; prevRX = rotX;
 
             if (isDragging) {
-                end.x += (dragTargetX - end.x) * 0.44;
-                end.y += (dragTargetY - end.y) * 0.44;
+                end.x += (dragTargetX - end.x) * 0.2517;
+                end.y += (dragTargetY - end.y) * 0.2517;
             } else if (idleBreeze) {
-                points[Math.floor(NUM_SEGMENTS / 2)].x += Math.sin(now * 0.0016) * 0.045;
+                points[Math.floor(NUM_SEGMENTS / 2)].x += Math.sin(now * 0.0016) * 0.01125;
             }
 
-            var motion = 0;
+            motion = 0;
             for (var i = 1; i <= last; i++) {
                 if (i === last && isDragging) continue;
                 var p = points[i];
@@ -471,31 +487,37 @@
             var lateral = (end.x - width / 2) / (width / 2);
             var tY = Math.max(-14, Math.min(14, -lateral * 12));
             var tX = Math.max(-8, Math.min(10, (end.y - (ANCHOR_Y + STRAP_LENGTH)) / 160 * 7));
-            rotZ += (tZ - rotZ) * 0.14;
-            rotY += (tY - rotY) * 0.14;
-            rotX += (tX - rotX) * 0.14;
+            rotZ += (tZ - rotZ) * 0.0726;
+            rotY += (tY - rotY) * 0.0726;
+            rotX += (tX - rotX) * 0.0726;
+        }
 
-            var w = badge.offsetWidth || 220;
-            badge.style.left = (end.x - w / 2) + 'px';
-            badge.style.top = (end.y + CLIP_OFFSET) + 'px';
-            badge.style.transform = 'perspective(900px) rotateZ(' + rotZ.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg) rotateX(' + rotX.toFixed(2) + 'deg)';
-            if (card) card.style.setProperty('--gloss', (rotY * 2.6 - rotZ * 1.6).toFixed(1) + '%');
+        // Show the moment between the last two steps (t: 0 = previous, 1 = latest)
+        function render(t) {
+            for (var i = 0; i < points.length; i++) {
+                var p = points[i];
+                p.drawX = p.prevX + (p.x - p.prevX) * t;
+                p.drawY = p.prevY + (p.y - p.prevY) * t;
+            }
+            var end = points[points.length - 1];
+            var rZ = prevZ + (rotZ - prevZ) * t, rY = prevRY + (rotY - prevRY) * t, rX = prevRX + (rotX - prevRX) * t;
+            badge.style.transform = 'translate3d(' + (end.drawX - cardW / 2).toFixed(2) + 'px,' + (end.drawY + CLIP_OFFSET).toFixed(2) + 'px,0) perspective(900px) rotateZ(' + rZ.toFixed(3) + 'deg) rotateY(' + rY.toFixed(3) + 'deg) rotateX(' + rX.toFixed(3) + 'deg)';
+            if (card) card.style.setProperty('--gloss', (rY * 2.6 - rZ * 1.6).toFixed(1) + '%');
             if (holo) {
                 // Holographic foil: the rainbow slides and brightens with the tilt.
                 // Transform and opacity only, so it stays on the compositor.
-                var hx = rotY * 2.2 - rotZ * 1.5, hy = rotX * 2.4 + rotZ * 0.6;
+                var hx = rY * 2.2 - rZ * 1.5, hy = rX * 2.4 + rZ * 0.6;
                 holo.style.transform = 'translate3d(' + hx.toFixed(2) + '%,' + hy.toFixed(2) + '%,0)';
-                holo.style.opacity = Math.min(0.9, 0.45 + (Math.abs(rotZ) + Math.abs(rotY)) * 0.035).toFixed(3);
+                holo.style.opacity = Math.min(0.9, 0.45 + (Math.abs(rZ) + Math.abs(rY)) * 0.035).toFixed(3);
             }
 
             draw();
-            return motion;
         }
 
         function stroke(offsetX, offsetY, color, lw) {
             ctx.beginPath();
-            ctx.moveTo(points[0].x + offsetX, points[0].y + offsetY);
-            for (var i = 1; i < points.length; i++) ctx.lineTo(points[i].x + offsetX, points[i].y + offsetY);
+            ctx.moveTo(points[0].drawX + offsetX, points[0].drawY + offsetY);
+            for (var i = 1; i < points.length; i++) ctx.lineTo(points[i].drawX + offsetX, points[i].drawY + offsetY);
             ctx.strokeStyle = color;
             ctx.lineWidth = lw;
             ctx.lineCap = 'round';
@@ -511,10 +533,10 @@
             var srcH = strap.height / NUM_SEGMENTS * (STRAP_LENGTH / 150);
             for (var i = 0; i < NUM_SEGMENTS; i++) {
                 var a = points[i], b = points[i + 1];
-                var dx = b.x - a.x, dy = b.y - a.y;
+                var dx = b.drawX - a.drawX, dy = b.drawY - a.drawY;
                 var len = Math.hypot(dx, dy);
                 ctx.save();
-                ctx.translate(a.x, a.y);
+                ctx.translate(a.drawX, a.drawY);
                 ctx.rotate(Math.atan2(dy, dx) - Math.PI / 2);
                 ctx.drawImage(strap, 0, i * srcH, strap.width, srcH, -RIBBON_W / 2, 0, RIBBON_W, len + 1.5);
                 ctx.restore();
@@ -522,11 +544,15 @@
         }
 
         function loop(now) {
-            var motion = step(now);
+            var delta = lastFrame ? Math.min(66, Math.max(0, now - lastFrame)) : STEP_MS;
+            lastFrame = now;
+            owed += delta;
+            while (owed >= STEP_MS) { owed -= STEP_MS; simulate(now - owed); }
+            render(owed / STEP_MS);
             // Sleep when the card has settled and nothing keeps it moving (saves battery).
-            if (!isDragging && !pointerDown && !idleBreeze && motion < 0.02) stillFrames++;
-            else stillFrames = 0;
-            if (visible && stillFrames < 90) {
+            if (!isDragging && !pointerDown && !idleBreeze && motion < 0.01) stillMs += delta;
+            else stillMs = 0;
+            if (visible && stillMs < 1500) {
                 rafId = requestAnimationFrame(loop);
             } else {
                 rafId = null;
@@ -534,8 +560,8 @@
         }
 
         function wake() {
-            stillFrames = 0;
-            if (!rafId && visible) rafId = requestAnimationFrame(loop);
+            stillMs = 0;
+            if (!rafId && visible) { lastFrame = 0; rafId = requestAnimationFrame(loop); }
         }
 
         var resizeTimer = null;
@@ -549,10 +575,11 @@
                     // Carry the strap with the new centre, so the card never
                     // ends up off-centre or clipped after a resize.
                     var dx = (width - oldW) / 2;
-                    points.forEach(function (p) { p.x += dx; p.oldX += dx; });
+                    points.forEach(function (p) { p.x += dx; p.oldX += dx; p.prevX += dx; });
                 }
                 // Place the card now, even while the loop sleeps off-screen.
-                step(performance.now());
+                simulate(performance.now());
+                render(1);
                 wake();
             }, 120);
         });
@@ -572,7 +599,7 @@
             reduceMotionQuery.addEventListener('change', function () {
                 reduced = prefersReducedMotion();
                 idleBreeze = !reduced && !lowEnd;
-                DAMPING = reduced ? 0.9 : 0.965;
+                DAMPING = damping();
                 wake();
             });
         }
@@ -580,7 +607,7 @@
         // Give the card a small entrance swing (skipped for reduced motion).
         if (!reduced) {
             var end = points[points.length - 1];
-            end.oldX = end.x - 5;
+            end.oldX = end.x - 2.5;
         }
         wake();
     })();

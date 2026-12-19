@@ -11,13 +11,14 @@
    It reacts to the cursor (tilt + magnetic push), touch, phone tilt (Android)
    and scroll.
 
-   Performance rules (target: a steady 60fps):
+   Performance rules (target: the screen's own refresh rate, 60 to 240 Hz):
    - Starts after the page is idle, fades in, never blocks first paint:
      the WebGL context, shaders (compiled off-thread where the browser
      supports it) and particle geometry are all set up after load.
    - No allocations per frame; layout is cached and re-read only on resize.
-   - Adaptive quality: if frames run slow, it lowers the pixel density first,
-     then caps to 30fps, so scrolling stays smooth on budget Android phones.
+   - Adaptive quality: it learns the screen's refresh rate and, if it can't
+     keep up, lowers the pixel density, then draws fewer dots. It never skips
+     frames. Once there is room again, quality climbs back.
    - Paused while the tab is hidden or a case-study dialog is open.
    - prefers-reduced-motion and very low-end phones: a still globe in the
      hero only (redrawn on scroll, never animated).
@@ -220,6 +221,13 @@
         })();
     }
 
+    function shuffled(n) {
+        var a = new Uint32Array(n), i;
+        for (i = 0; i < n; i++) a[i] = i;
+        for (i = n - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+        return a;
+    }
+
     function buildScene() {
         /* ---------------- Geometry ---------------- */
         var small = window.innerWidth < 700;
@@ -230,30 +238,33 @@
         var flat = new Float32Array(total * 4);
         var rnd = new Float32Array(total * 2);
         var golden = Math.PI * (3 - Math.sqrt(5));
-        var i;
+        var i, s;
+        // Shuffled slots: drawing only the first part of the list thins every
+        // shape out evenly instead of cutting a piece off.
+        var slot = shuffled(total);
         for (i = 0; i < SPHERE; i++) {
+            s = slot[i];
             var y = 1 - (i / (SPHERE - 1)) * 2;
             var rad = Math.sqrt(1 - y * y);
             var th = golden * i;
-            sphere[i * 3] = Math.cos(th) * rad;
-            sphere[i * 3 + 1] = y;
-            sphere[i * 3 + 2] = Math.sin(th) * rad;
-            rnd[i * 2] = Math.random();
-            rnd[i * 2 + 1] = 0;
+            sphere[s * 3] = Math.cos(th) * rad;
+            sphere[s * 3 + 1] = y;
+            sphere[s * 3 + 2] = Math.sin(th) * rad;
+            rnd[s * 2] = Math.random();
+            rnd[s * 2 + 1] = 0;
         }
         for (i = SPHERE; i < total; i++) {
             var band = Math.random();
-            sphere[i * 3] = Math.random() * Math.PI * 2;
-            sphere[i * 3 + 1] = 1.3 + band * band * 0.26 + (Math.random() - 0.5) * 0.04;
-            sphere[i * 3 + 2] = (Math.random() - 0.5) * 0.035;
-            rnd[i * 2] = Math.random();
-            rnd[i * 2 + 1] = 1;
+            s = slot[i];
+            sphere[s * 3] = Math.random() * Math.PI * 2;
+            sphere[s * 3 + 1] = 1.3 + band * band * 0.26 + (Math.random() - 0.5) * 0.04;
+            sphere[s * 3 + 2] = (Math.random() - 0.5) * 0.035;
+            rnd[s * 2] = Math.random();
+            rnd[s * 2 + 1] = 1;
         }
         // Wave and grid lattices. Particles are dealt out in a shuffled order so the
         // morph looks like a swarm re-forming, not a sheet sliding.
-        var order = new Uint32Array(total);
-        for (i = 0; i < total; i++) order[i] = i;
-        for (i = total - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = order[i]; order[i] = order[j]; order[j] = tmp; }
+        var order = shuffled(total);
         var aspect = Math.max(0.45, Math.min(2.4, window.innerWidth / Math.max(1, window.innerHeight)));
         var waveCols = Math.ceil(Math.sqrt(total * 1.6)), waveRows = Math.ceil(total / waveCols);
         var gridRows = Math.max(8, Math.round(Math.sqrt(total / aspect))), gridCols = Math.ceil(total / gridRows);
@@ -277,7 +288,7 @@
         attrib('aSphere', sphere, 3);
         attrib('aFlat', flat, 4);
         attrib('aRnd', rnd, 2);
-        sphere = flat = rnd = order = null;
+        sphere = flat = rnd = order = slot = null;
 
         ['uTime', 'uIntro', 'uPoint', 'uDpr', 'uFocus', 'uBurst', 'uW', 'uRes', 'uCenter', 'uMouse', 'uRadius', 'uMouseOn', 'uAspect',
          'uRot', 'uRingTilt', 'uTilt', 'uColA', 'uColB', 'uColInk', 'uGain', 'uInkMix'].forEach(function (n) { U[n] = gl.getUniformLocation(prog, n); });
@@ -424,9 +435,14 @@
     var push = { x: -9999, y: -9999 };   // eased pointer, so a new touch never jumps
     var weights = [1, 0, 0], focus = 1;
     var running = false, rafId = 0, last = 0, ready = false, paused = false;
-    var frameGap = 0;               // 0 = every vsync (60fps); 1000/32 when capped
-    var quality = lowEnd ? 1 : 0;   // 0: full, 1: DPR 1 (low-end starts here), 2: 30fps cap
-    var slowFrames = 0, ema = 16.7;
+    // Quality steps: 0 full, 1 lower pixel density (low-end starts here),
+    // 2 and 3 fewer dots.
+    var DOTS = [1, 1, 0.65, 0.4];
+    var best = lowEnd ? 1 : 0, quality = best, shownDots = 1;
+    var WINDOW = 40, times = new Float32Array(WINDOW), filled = 0;
+    var vsync = 0;                  // the screen's own frame time in ms, learned while running
+    var offWindows = 0, slowWindows = 0, goodMs = 0, climbAfter = 8000, climbedAt = -1e9;
+    var paceBefore = 0, accepted = 0;   // frame time when quality first dropped / a pace dots can't improve
 
     // Preallocated matrices: no garbage per frame.
     var rot = new Float32Array(9);
@@ -489,7 +505,7 @@
         gl.uniformMatrix3fv(U.uRingTilt, false, ringTilt);
         gl.clearColor(paper[0], paper[1], paper[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.drawArrays(gl.POINTS, 0, total);
+        gl.drawArrays(gl.POINTS, 0, Math.round(total * shownDots));
     }
 
     function step(dt) {
@@ -529,16 +545,47 @@
         for (var c = 0; c < 3; c++) paper[c] = lerp(paper[c], paperTo[c], ck);
     }
 
-    // Adaptive quality: watch the real frame time and step down if needed.
-    function adapt(delta) {
-        ema = ema * 0.9 + delta * 0.1;
-        if (quality >= 2) return;
-        if (ema > 21) slowFrames++; else slowFrames = Math.max(0, slowFrames - 2);
-        if (slowFrames > 90) {
-            quality++;
-            slowFrames = 0;
-            if (quality === 1) { dprCap = 1; measure(); }
-            if (quality === 2) frameGap = 1000 / 32;
+    // Adaptive quality: compare the real frame time with what the screen can do.
+    function setQuality(q) {
+        quality = q;
+        slowWindows = 0; goodMs = 0;
+        var cap = q >= 1 ? 1 : 1.75;
+        if (cap !== dprCap) { dprCap = cap; measure(); }
+    }
+    function adapt(delta, now) {
+        times[filled++] = delta;
+        if (filled < WINDOW) return;
+        filled = 0;
+        var sum = 0;
+        for (var i = 0; i < WINDOW; i++) sum += times[i];
+        var mean = sum / WINDOW;
+        var quick = times.sort()[Math.floor(WINDOW * 0.2)];
+        // Phones change their refresh rate on the go, so a slower pace that
+        // lasts becomes the new normal.
+        if (!vsync || quick < vsync) { vsync = quick; offWindows = 0; }
+        else if (quick > vsync * 1.2) { if (++offWindows >= 12) { vsync = quick; offWindows = 0; } }
+        else offWindows = 0;
+
+        if (mean > vsync * 1.3 || mean > 24) {
+            goodMs = 0;
+            if (mean <= accepted || ++slowWindows < 3) return;
+            if (quality === best) paceBefore = mean;
+            if (quality < DOTS.length - 1) {
+                // A climb that didn't hold: wait longer before the next try.
+                if (now - climbedAt < 10000) climbAfter = Math.min(120000, climbAfter * 3);
+                setQuality(quality + 1);
+            } else if (mean > paceBefore * 0.85) {
+                // Fewer dots changed nothing (a 30 Hz screen, or the device is busy
+                // elsewhere), so put the full picture back and leave it alone.
+                accepted = mean * 1.15;
+                setQuality(best);
+            } else slowWindows = 0;
+        } else {
+            slowWindows = 0;
+            goodMs += sum;
+            if (goodMs < climbAfter) return;
+            accepted = 0;
+            if (quality > best) { climbedAt = now; setQuality(quality - 1); }
         }
     }
 
@@ -546,11 +593,12 @@
         rafId = 0;
         if (!running) return;
         rafId = requestAnimationFrame(frame);
-        if (frameGap && last && now - last < frameGap - 1) return;
         var delta = last ? now - last : 16.7;
         last = now;
-        if (delta < 100) adapt(delta);
-        step(Math.min(0.05, delta / 1000));
+        if (delta > 1 && delta < 100) adapt(delta, now);
+        var dt = Math.min(0.05, delta / 1000);
+        step(dt);
+        shownDots = lerp(shownDots, DOTS[quality], Math.min(1, dt * 1.5));
         draw(1 - Math.pow(1 - intro, 3));
     }
 

@@ -27,19 +27,23 @@
         ring.setAttribute('aria-hidden', 'true');
         dot.setAttribute('aria-hidden', 'true');
 
-        var mx = -100, my = -100, rx = -100, ry = -100, raf = 0, shown = false;
+        var mx = -100, my = -100, rx = -100, ry = -100, raf = 0, lastT = 0, shown = false;
         var HOT = 'a, button, [role="button"], summary, label, select, .badge, [data-magnetic]';
         var TEXT = 'input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
         // Over reading content (text, cards, images) the ring fades back so it never covers what people read.
         var SOFT = 'p, li, h1, h2, h3, h4, dd, dt, blockquote, img, video, figure, .case, .sample, .service, .card';
 
-        function loop() {
+        function loop(now) {
             raf = 0;
-            rx += (mx - rx) * 0.22;
-            ry += (my - ry) * 0.22;
+            // Same follow speed at 60, 120 or 165 Hz
+            var k = 1 - Math.pow(0.78, (lastT ? Math.min(50, now - lastT) : 1000 / 60) / (1000 / 60));
+            lastT = now;
+            rx += (mx - rx) * k;
+            ry += (my - ry) * k;
             ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
             dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
             if (Math.abs(mx - rx) > 0.1 || Math.abs(my - ry) > 0.1) raf = requestAnimationFrame(loop);
+            else lastT = 0;
         }
         function kick() { if (!raf) raf = requestAnimationFrame(loop); }
 
