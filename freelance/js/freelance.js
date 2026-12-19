@@ -56,7 +56,9 @@
 
   /* --------------------------------------------------------------- Reveal */
   var reveals = $$('.reveal');
-  if ('IntersectionObserver' in window && !reduceMotion) {
+  // Touch screens skip the fade-in: a quick flick outruns it and shows empty screens.
+  var touchOnly = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+  if ('IntersectionObserver' in window && !reduceMotion && !touchOnly) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }

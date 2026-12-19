@@ -187,7 +187,11 @@
 
     function setup() {
         try {
-            gl = canvas.getContext('webgl', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'low-power', desynchronized: true }) ||
+            // Opaque, and never `desynchronized`: some Android phones show a
+            // low-latency canvas on its own layer and drop its transparency, so
+            // the page flickered between its own colour and pure black. The
+            // canvas paints the page colour itself instead (see applyTheme).
+            gl = canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }) ||
                  canvas.getContext('experimental-webgl');
         } catch (e) { gl = null; }
         if (!gl) { heroHost.classList.add('is-static'); return; }
@@ -280,7 +284,6 @@
 
         gl.disable(gl.DEPTH_TEST);
         gl.enable(gl.BLEND);
-        gl.clearColor(0, 0, 0, 0);
     }
 
 
@@ -289,8 +292,12 @@
         var v = parseInt(h.replace('#', ''), 16);
         return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
     }
+    var paper = [0, 0, 0], paperTo = null;   // page colour, eased on a theme switch
     function applyTheme() {
         var dark = root.getAttribute('data-theme') !== 'light';
+        var first = !paperTo;
+        paperTo = hex(getComputedStyle(root).getPropertyValue('--bg').trim() || (dark ? '#0e0f11' : '#f3f0e8'));
+        if (first || !running) paper = paperTo.slice();
         if (dark) {
             gl.blendFunc(gl.ONE, gl.ONE); // additive glow on dark
             gl.uniform3fv(U.uColA, hex('#ff6b35'));
@@ -344,9 +351,11 @@
         H = Math.max(1, canvas.clientHeight || window.innerHeight);
         var cap = lowEnd ? 1 : (W < 700 ? Math.min(1.5, dprCap) : dprCap);
         dpr = Math.min(window.devicePixelRatio || 1, cap);
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        gl.viewport(0, 0, canvas.width, canvas.height);
+        // Setting the size wipes the canvas, so only do it when it really changed.
+        var cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+        var wiped = canvas.width !== cw || canvas.height !== ch;
+        if (wiped) { canvas.width = cw; canvas.height = ch; }
+        gl.viewport(0, 0, cw, ch);
 
         layout.stacked = window.matchMedia('(max-width: 960px)').matches;
         if (lanyard) {
@@ -375,11 +384,20 @@
         gl.uniform2f(U.uRes, W, H);
         gl.uniform1f(U.uDpr, dpr);
         gl.uniform1f(U.uPoint, W < 700 ? 2.0 : 2.6);
+        if (wiped && running) draw(1 - Math.pow(1 - intro, 3));   // no blank frame
         requestDraw();
     }
 
     /* ---------------- Input ---------------- */
     var pointer = { x: -9999, y: -9999, on: 0, tx: 0, ty: 0 };
+    // Touch only pushes the particles. It leaves the tilt to the phone's motion
+    // sensor, so the two never fight over it while someone scrolls.
+    function setTouch(e) {
+        var t = e.touches[0];
+        if (!t) return;
+        pointer.x = t.clientX; pointer.y = t.clientY; pointer.on = 1;
+        wake();
+    }
     function setPointer(x, y) {
         pointer.x = x; pointer.y = y; pointer.on = 1;
         pointer.tx = Math.max(-1, Math.min(1, (x / W) * 2 - 1));
@@ -391,8 +409,8 @@
         setPointer(e.clientX, e.clientY);
     }, { passive: true });
     doc.documentElement.addEventListener('pointerleave', function () { pointer.on = 0; });
-    window.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
-    window.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
+    window.addEventListener('touchstart', setTouch, { passive: true });
+    window.addEventListener('touchmove', setTouch, { passive: true });
     window.addEventListener('touchend', function () { pointer.on = 0; }, { passive: true });
     window.addEventListener('deviceorientation', function (e) {
         if (e.gamma == null || e.beta == null) return;
@@ -403,6 +421,7 @@
     /* ---------------- State ---------------- */
     var clock = 0, intro = 0, spin = 0, mouseOn = 0;
     var tilt = { x: 0, y: 0 };
+    var push = { x: -9999, y: -9999 };   // eased pointer, so a new touch never jumps
     var weights = [1, 0, 0], focus = 1;
     var running = false, rafId = 0, last = 0, ready = false, paused = false;
     var frameGap = 0;               // 0 = every vsync (60fps); 1000/32 when capped
@@ -463,11 +482,12 @@
         gl.uniform1f(U.uFocus, focus * (anchor.f || 1));
         gl.uniform2f(U.uCenter, anchorS.x, anchorS.y);
         gl.uniform1f(U.uRadius, anchorS.r);
-        gl.uniform2f(U.uMouse, pointer.x, pointer.y);
+        gl.uniform2f(U.uMouse, push.x, push.y);
         gl.uniform1f(U.uMouseOn, mouseOn);
         gl.uniform2f(U.uTilt, tilt.x, tilt.y);
         gl.uniformMatrix3fv(U.uRot, false, setRot(rot, 0.32 + tilt.y * 0.35, spin + tilt.x * 0.6, -0.12));
         gl.uniformMatrix3fv(U.uRingTilt, false, ringTilt);
+        gl.clearColor(paper[0], paper[1], paper[2], 1);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.POINTS, 0, total);
     }
@@ -501,7 +521,12 @@
         var tk = Math.min(1, dt * 2.5);
         tilt.x += (pointer.tx - tilt.x) * tk;
         tilt.y += (pointer.ty - tilt.y) * tk;
+        var pk = mouseOn < 0.04 ? 1 : Math.min(1, dt * 14);
+        push.x = lerp(push.x, pointer.x, pk);
+        push.y = lerp(push.y, pointer.y, pk);
         mouseOn += (pointer.on - mouseOn) * Math.min(1, dt * 5);
+        var ck = Math.min(1, dt * 9);
+        for (var c = 0; c < 3; c++) paper[c] = lerp(paper[c], paperTo[c], ck);
     }
 
     // Adaptive quality: watch the real frame time and step down if needed.

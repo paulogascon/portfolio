@@ -106,7 +106,9 @@
        Scroll reveal
        --------------------------------------------------------------------- */
     var revealEls = $all('[data-reveal]');
-    if ('IntersectionObserver' in window && !prefersReducedMotion()) {
+    // Touch screens skip the fade-in: a quick flick outruns it and shows empty screens.
+    var touchOnly = !!(window.matchMedia && window.matchMedia('(hover: none)').matches);
+    if ('IntersectionObserver' in window && !prefersReducedMotion() && !touchOnly) {
         var revealObserver = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {

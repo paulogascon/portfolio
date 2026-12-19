@@ -131,6 +131,12 @@
     /* ------------------------------------------------------------------
        3. Scroll story helpers
        ------------------------------------------------------------------ */
+    // Links inside the page glide to their section. A fresh load has no class, so
+    // a refresh returns to the same place without travelling there.
+    doc.addEventListener('click', function (e) {
+        if (e.target.closest && e.target.closest('a[href^="#"]')) root.classList.add('is-gliding');
+    }, true);
+
     // Stagger siblings that reveal together (cards, rows, reels).
     Array.prototype.forEach.call(doc.querySelectorAll('[data-reveal]'), function (el) {
         var parent = el.parentElement;
